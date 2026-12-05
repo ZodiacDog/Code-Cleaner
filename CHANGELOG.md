@@ -10,6 +10,15 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ## Unreleased
 
+- **TypeScript support** (`.ts`, `.tsx`, `.mts`, `.cts`; #4). TypeScript runs every JavaScript rule plus
+  `typescript-ts-ignore` (`@ts-ignore` / `@ts-nocheck`, LOW) and the style rule `typescript-explicit-any`.
+  With the `[treesitter]` extra (now including `tree-sitter-typescript`; the `tsx` grammar is used for
+  `.tsx`) it gets exact syntax errors, AST functions and complexity, unreachable-code checks and the
+  JavaScript taint sources and sinks on the tree-sitter engine; without it, a TypeScript-aware regex
+  fallback and the line-based taint fallback. `ai-hallucinated-import` (JavaScript and TypeScript) now
+  treats tsconfig/jsconfig `paths` aliases and `baseUrl` folders as project modules.
+- Fix: `ai-unused-function` no longer reports exported JavaScript/TypeScript functions, class methods or
+  constructors (they are used from outside the file).
 - **Python taint tracking now follows calls one level deep within a file** (#1, #8; thanks @Rahul-pamula).
   A helper that builds and runs a SQL query or shell command from a parameter is summarized once, and a call
   that passes untrusted data into it is reported with a source, call-site and sink trace. Deeper call chains,

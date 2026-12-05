@@ -15,7 +15,7 @@ source text
   │        SCRAWL: built-in ROSETTA v1.4 compiler (languages/scrawl_rosetta.py, a port of SCRAWL src/rosetta.rs);
   │                optional `rosetta check` cross-check (languages/scrawl_toolchain.py)
   │        everything else: stripped text (comments/strings removed) + brace/`end` matching
-  ├─ 3. optional tree-sitter parse (core/treesitter.py) for C#, C++, Go, Ruby, Rust, SQL, and JS (taint)
+  ├─ 3. optional tree-sitter parse (core/treesitter.py) for C#, C++, Go, Ruby, Rust, SQL, TypeScript, and JS (taint)
   ├─ 4. five tiers (languages/*_analyzer.py): syntax, logic, performance, security, architecture
   ├─ 5. v1.2 post-processing (core/postprocess.py)
   │        a. tree-sitter rule ports (core/ts_rules.py): syntax errors, call-based security rules,

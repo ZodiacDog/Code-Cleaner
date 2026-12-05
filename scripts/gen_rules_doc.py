@@ -29,7 +29,7 @@ PKG = ROOT / 'code_cleaner'
 SEVS = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO']
 CATS = {c.name: c for c in IssueCategory}
 LANG_OF_FILE = {
-    'python': 'Python', 'javascript': 'JavaScript', 'java': 'Java', 'csharp': 'C#', 'cpp': 'C++',
+    'python': 'Python', 'javascript': 'JavaScript, TypeScript', 'typescript': 'TypeScript', 'java': 'Java', 'csharp': 'C#', 'cpp': 'C++',
     'sql': 'SQL', 'go': 'Go', 'ruby': 'Ruby', 'rust': 'Rust', 'html': 'HTML',
     'scrawl': 'SCRAWL',
 }

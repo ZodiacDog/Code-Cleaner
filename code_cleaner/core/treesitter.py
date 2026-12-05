@@ -10,7 +10,7 @@ the fallback, exactly like esprima (JavaScript) and javalang (Java).
 
 Grammar packages (one per language, wheels bundle the compiled grammar, no network needed):
     tree-sitter-c-sharp, tree-sitter-cpp, tree-sitter-go, tree-sitter-ruby,
-    tree-sitter-rust, tree-sitter-sql, tree-sitter-javascript
+    tree-sitter-rust, tree-sitter-sql, tree-sitter-javascript, tree-sitter-typescript
 """
 
 import importlib
@@ -22,7 +22,7 @@ try:  # the binding itself
 except Exception:  # pragma: no cover - exercised by the no-optional-deps test run
     _ts = None
 
-# grammar name -> python module providing language()
+# grammar name -> python module providing language() ('module:function' when it is named differently)
 GRAMMAR_MODULES = {
     'csharp': 'tree_sitter_c_sharp',
     'cpp': 'tree_sitter_cpp',
@@ -31,6 +31,8 @@ GRAMMAR_MODULES = {
     'rust': 'tree_sitter_rust',
     'sql': 'tree_sitter_sql',
     'javascript': 'tree_sitter_javascript',
+    'typescript': 'tree_sitter_typescript:language_typescript',
+    'tsx': 'tree_sitter_typescript:language_tsx',
 }
 
 _languages: Dict[str, object] = {}
@@ -59,8 +61,8 @@ def _load_language(name: str):
         if name in _languages:
             return _languages[name]
         try:
-            mod = importlib.import_module(GRAMMAR_MODULES[name])
-            ptr = mod.language()
+            mod_name, _, func = GRAMMAR_MODULES[name].partition(':')
+            ptr = getattr(importlib.import_module(mod_name), func or 'language')()
             try:
                 lang = _ts.Language(ptr)
             except TypeError:           # very old bindings: Language(ptr, name)

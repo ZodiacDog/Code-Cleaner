@@ -6,7 +6,7 @@
   entry: code-cleaner analyze
   args: ["--fail-on", "high"]
   language: python
-  types_or: [python, javascript, java, c#, c++, c, sql, go, ruby, rust, html]
+  types_or: [python, javascript, ts, tsx, java, c#, c++, c, sql, go, ruby, rust, html]
   require_serial: false
 - id: code-cleaner-strict
   name: code-cleaner (strict)
@@ -14,5 +14,5 @@
   entry: code-cleaner analyze
   args: ["--fail-on", "medium"]
   language: python
-  types_or: [python, javascript, java, c#, c++, c, sql, go, ruby, rust, html]
+  types_or: [python, javascript, ts, tsx, java, c#, c++, c, sql, go, ruby, rust, html]
   require_serial: false
