@@ -376,7 +376,7 @@ everywhere.
 
 | Language | Extensions | Parser (if installed) | Without it | Taint tracking |
 |---|---|---|---|---|
-| Python | `.py` `.pyw` | stdlib `ast` (always) | - | `ast` engine, per function |
+| Python | `.py` `.pyw` | stdlib `ast` (always) | - | `ast` engine, one-level intra-file calls |
 | JavaScript | `.js` `.jsx` `.mjs` `.cjs` | esprima (`[js]`, ES2017 syntax) | pattern-based | tree-sitter engine (`[treesitter]`) or line-based |
 | TypeScript | `.ts` `.tsx` `.mts` `.cts` | tree-sitter (`[treesitter]`; `tsx` grammar for `.tsx`) | pattern-based | tree-sitter engine or line-based |
 | Java | `.java` | javalang (`[java]`) | pattern-based | tree-sitter engine (`[treesitter]`) or line-based |
