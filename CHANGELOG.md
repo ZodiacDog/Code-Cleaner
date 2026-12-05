@@ -10,6 +10,11 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ## Unreleased
 
+- **Inline suppression comments** (#2). `# code-cleaner: ignore[rule-id]` at the end of a line drops that
+  rule's finding on that line; `ignore[rule-a, rule-b]` takes several ids (with `*` wildcards) and a bare
+  `ignore` drops every finding on the line. Each language uses its own comment marker (`#`, `//`, `/* */`,
+  `--`, `<!-- -->`). The number of dropped findings is reported as `metrics['suppressed']`;
+  `--no-inline-suppressions` / `inline_suppressions: False` turns the comments off.
 - **Python taint tracking now follows calls one level deep within a file** (#1, #8; thanks @Rahul-pamula).
   A helper that builds and runs a SQL query or shell command from a parameter is summarized once, and a call
   that passes untrusted data into it is reported with a source, call-site and sink trace. Deeper call chains,

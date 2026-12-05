@@ -3,14 +3,15 @@
 Generated from the source code by `python scripts/gen_rules_doc.py`. Do not edit by hand.
 
 Every finding carries a rule id (`Issue.effective_rule_id`; JSON `rule_id`; SARIF `ruleId`). Use it with
-`disabled_rules` / `--disable-rule`. Rules whose id contains `/` are the v1.0/v1.1 rules: their id is
+`disabled_rules` / `--disable-rule` (every file), or in a `code-cleaner: ignore[rule-id]` comment on the
+finding's own line (see the README). Rules whose id contains `/` are the v1.0/v1.1 rules: their id is
 derived from the category and message (`derive_rule_id`), and runtime parts of the message are shown
 as `{...}`; where such a part ends up in the id it is shown as `*` (for example
 `security/hardcoded-*` covers `security/hardcoded-password`, `security/hardcoded-token`, ...).
 Severity is the severity at the report site. Taint tracking can *raise* the severity
 of a security finding on the same line; context such as literal-only arguments can lower it.
-
 **320 rule ids** in total.
+
 
 ## v1.2 rules (explicit ids) (63)
 
@@ -30,7 +31,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `ai-undeclared-dependency` | LOW | logic | all | Import '{mod}' is a known package but is neither installed nor declared in the project's dependencies | `code_cleaner/core/ai_checks.py:456` |
 | `ai-unreachable-code` | MEDIUM | logic | all | Unreachable code after {_dotted(st.value.func)}() · Unreachable code after endless 'while True' loop (no break) · Condition is always false - this block never runs (+1 variants) | `code_cleaner/core/ai_checks.py:701 (+3)` |
 | `ai-unused-function` | LOW | architecture | all | Function '{name}' is defined but never called in this file | `code_cleaner/core/ai_checks.py:683 (+1)` |
-| `internal-error` | INFO | syntax | all | Internal analyzer error in {name} tier: {type(e).__name__}: {e} · Internal analyzer error in v1.2 checks: {type(e).__name__}: {e} | `code_cleaner/core/base.py:341 (+1)` |
+| `internal-error` | INFO | syntax | all | Internal analyzer error in {name} tier: {type(e).__name__}: {e} · Internal analyzer error in v1.2 checks: {type(e).__name__}: {e} | `code_cleaner/core/base.py:345 (+1)` |
 | `scrawl-bad-operand` | HIGH | syntax | SCRAWL | Does not compile: an operand that does not fit the form, or a bad raw/macro operand | `code_cleaner/languages/scrawl_analyzer.py (SYNTAX_RULES)` |
 | `scrawl-branch-target` | MEDIUM | logic | SCRAWL | {mn} target {t} is past the end of the program ({count} instructions) | `code_cleaner/languages/scrawl_analyzer.py:278` |
 | `scrawl-compile-error` | HIGH | syntax | SCRAWL | The rosetta {tc.version} compiler rejects this line: {message} | `code_cleaner/languages/scrawl_analyzer.py:180` |

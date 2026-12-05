@@ -299,12 +299,33 @@ CodeCleaner(config={
     'disabled_rules': ['ai-todo-comment', 'taint-ssrf'],   # any rule id from docs/rules.md
     'known_modules': ['my_internal_pkg'],                  # never reported as hallucinated
     'project_root': '.',        # where requirements.txt / pyproject.toml / package.json live
+    'inline_suppressions': True,  # honour `code-cleaner: ignore[rule-id]` comments (see below)
 })
 ```
 
 The CLI has the same switches: `--no-tree-sitter`, `--no-taint`, `--no-ai-checks`, `--style-rules`,
-`--enable-rule ID`, `--disable-rule ID`, `--project-root DIR`, `--language LANG`. `analyze` skips
+`--enable-rule ID`, `--disable-rule ID`, `--project-root DIR`, `--language LANG`,
+`--no-inline-suppressions`. `analyze` skips
 `.git`, `node_modules`, virtualenvs, `__pycache__`, `build`, `dist` and `target`.
+
+### Inline suppressions
+
+To accept one finding on one line, add a comment on that line with its rule id (the id `analyze`
+prints, JSON `rule_id`, SARIF `ruleId`; all ids are listed in [docs/rules.md](docs/rules.md)):
+
+```python
+result = eval(expr)  # code-cleaner: ignore[security/dangerous-use-of-eval]
+token = load()       # code-cleaner: ignore[ai-secret-token, taint-*]   (several ids; * wildcards)
+debug(value)         # code-cleaner: ignore                             (every finding on this line)
+```
+
+Use the language's own comment marker: `#` in Python, Ruby and SCRAWL; `//` or `/* ... */` in
+JavaScript, Java, C#, C/C++, Go and Rust; `--` or `/* ... */` in SQL; `<!-- ... -->` in HTML. A comment
+with a different rule id suppresses nothing, and only the line that carries the comment is affected
+(for a finding on a multi-line statement, put it on the line the finding is reported on). Suppressed
+findings do not count towards the score or the CI gate; the number dropped is in `metrics['suppressed']`.
+`--no-inline-suppressions` (or `'inline_suppressions': False`) ignores the comments and reports
+everything, for example for an audit. `--disable-rule ID` still turns a rule off everywhere.
 
 ## Supported languages
 
@@ -394,7 +415,6 @@ Ideas and known gaps, roughly in priority order. None of these exist yet; help i
 
 - **Cross-function taint tracking** for Python, so input passed into a helper function still reaches
   the SQL, shell and `eval` sinks inside it (the gap shown in the before/after demo above). [#1](https://github.com/ZodiacDog/Code-Cleaner/issues/1)
-- **Inline suppressions** such as `# code-cleaner: ignore[rule-id]` for a single line. [#2](https://github.com/ZodiacDog/Code-Cleaner/issues/2)
 - **Project configuration** read from `[tool.code-cleaner]` in `pyproject.toml`, so teams don't repeat
   CLI flags. [#3](https://github.com/ZodiacDog/Code-Cleaner/issues/3)
 - **TypeScript** (`.ts`, `.tsx`) support, probably through the tree-sitter TypeScript grammar. [#4](https://github.com/ZodiacDog/Code-Cleaner/issues/4)

@@ -24,7 +24,8 @@ source text
   │           otherwise core/taint_fallback.py (line-based)
   │        c. AI-mistake checks (core/ai_checks.py)
   │        d. keep the most severe copy of identical findings
-  ├─ 6. finalize: normalize lines, drop duplicates, sort, apply disabled_rules
+  ├─ 6. finalize: normalize lines, drop duplicates, sort, apply disabled_rules and inline
+  │                 `code-cleaner: ignore[...]` comments (core/suppress.py)
   └─ 7. metrics + quality score + security grade (core/base.py)
         │
         └─ AnalysisResult → output.py (text / JSON / SARIF) or fixloop.py
