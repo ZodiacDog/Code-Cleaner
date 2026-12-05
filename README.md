@@ -46,7 +46,7 @@ Code Cleaner is not on PyPI yet; installing from GitHub is the supported way for
 
 [`examples/before_after/messy.py`](examples/before_after/messy.py) is a short file with the kind of
 mistakes that show up in rushed or AI-generated code. This is the real, unedited output
-(Code Cleaner 1.4.0, Python 3.13):
+(current `main`, after Code Cleaner 1.4.0, Python 3.13):
 
 ```
 $ code-cleaner analyze examples/before_after/messy.py --fail-on high
@@ -82,10 +82,11 @@ $ echo $?
 
 Python taint tracking follows calls one level deep in the same file, so the string-built SQL
 query in `messy.py` is reported as CRITICAL `taint-sql-injection`, and the `os.system` call as
-`taint-command-injection`, each with a source → call site → sink trace (shipped in [#8](https://github.com/ZodiacDog/Code-Cleaner/pull/8)).
-Deeper call chains and cross-file flows are still out of reach (see [Limitations](#limitations)).
-The recording at the top of this README walks through the same kind of trace on a small
-agent tool-server ([`examples/demo/`](examples/demo/)).
+`taint-command-injection`, each with a source → call site → sink trace (merged in [#8](https://github.com/ZodiacDog/Code-Cleaner/pull/8)
+after the 1.4.0 release; Code Cleaner 1.4.0 itself does not report lines 30 and 31).
+Deeper call chains and cross-file flows are still out of reach (see [Limitations](#limitations) and
+[docs/taint-tracking.md](docs/taint-tracking.md)). The recording at the top of this README walks through
+the same kind of trace on a small agent tool-server ([`examples/demo/`](examples/demo/)).
 
 ## Features
 
@@ -463,6 +464,8 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 
 Ideas and known gaps, roughly in priority order. None of these exist yet; help is welcome on all of them.
 
+- **Deeper taint tracking**: call chains of two or more levels and calls across files (Python already
+  follows one level within a file).
 - **A PyPI release**, so `pip install` works without the GitHub URL.
 
 Have another idea? Start a thread in [Discussions](https://github.com/ZodiacDog/Code-Cleaner/discussions).
