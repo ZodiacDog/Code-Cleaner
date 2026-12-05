@@ -7,6 +7,7 @@ Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 eng
                          [--style-rules] [--enable-rule ID] [--disable-rule ID]
                          [--no-tree-sitter] [--no-taint] [--no-ai-checks]
                          [--min-score N] [--fail-on critical|high|medium|low|info|none]
+                         [--known-module NAME] [--no-config]
     code-cleaner fix FILE [--provider mock|openai] [--model M] [--base-url URL]
                      [--api-key-env VAR] [--max-iterations N] [--min-score N] [--fail-on SEV]
                      [--output FILE | --in-place] [--report FILE]
@@ -15,6 +16,9 @@ Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 eng
     code-cleaner scrawl run FILE                   run on the SCRAWL VM (needs the `rosetta` tool)
     code-cleaner scrawl toolchain                  where `rosetta` is, and how to install it
     code-cleaner version
+
+Defaults for these options can live in [tool.code-cleaner] in pyproject.toml (see config.py);
+command-line flags win over the file.
 
 Exit codes: 0 = OK, 1 = CI gate failed (score below --min-score or a finding at/above
 --fail-on; for `fix`: the code still does not pass), 2 = usage / input error.
@@ -73,6 +77,8 @@ def _config(args) -> dict:
         cfg['tree_sitter'] = False
     if getattr(args, 'project_root', None):
         cfg['project_root'] = args.project_root
+    if getattr(args, 'known_modules', None):
+        cfg['known_modules'] = args.known_modules
     if getattr(args, 'no_scrawl_compiler', False):
         cfg['scrawl_compiler'] = 'off'
     return cfg
@@ -196,6 +202,10 @@ def _common(p):
     p.add_argument('--no-taint', action='store_true', help='disable taint/data-flow tracking')
     p.add_argument('--no-ai-checks', action='store_true', help='disable AI-mistake checks')
     p.add_argument('--project-root', metavar='DIR', help='folder with requirements.txt/pyproject.toml/package.json')
+    p.add_argument('--known-module', dest='known_modules', action='append', metavar='NAME',
+                   help='module/package name never reported as hallucinated (repeatable)')
+    p.add_argument('--no-config', action='store_true',
+                   help='do not read defaults from [tool.code-cleaner] in pyproject.toml')
     p.add_argument('--language', choices=[l.value for l in Language], help='force the language')
     p.add_argument('--no-scrawl-compiler', action='store_true',
                    help='SCRAWL: do not also check files with the `rosetta` compiler when it is installed')
@@ -341,11 +351,26 @@ def cmd_version(args) -> int:
     return 0
 
 
+def _project_config(args) -> bool:
+    """Merge [tool.code-cleaner] from pyproject.toml into args (flags win); False = unusable table."""
+    from .config import ConfigError, load_into_args
+    try:
+        _, notes = load_into_args(args)
+    except (ConfigError, OSError) as e:
+        print(f"code-cleaner: {e}", file=sys.stderr)
+        return False
+    for n in notes:
+        print(f"code-cleaner: note: {n}", file=sys.stderr)
+    return True
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = build_parser()
     args = ap.parse_args(argv)
     if not getattr(args, 'func', None):
         ap.print_help()
+        return 2
+    if args.command in ('analyze', 'fix') and not args.no_config and not _project_config(args):
         return 2
     if args.command == 'fix':
         if args.min_score is None:

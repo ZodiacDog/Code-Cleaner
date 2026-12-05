@@ -125,7 +125,8 @@ code-cleaner version           # shows which optional components were found
 ```
 
 Extras: `[treesitter]` tree-sitter + 7 grammars · `[js]` esprima · `[java]` javalang ·
-`[llm]` (no dependencies; the LLM client uses the standard library) · `[all]` everything.
+`[llm]` (no dependencies; the LLM client uses the standard library) · `[toml]` tomli on Python 3.10, to
+read `[tool.code-cleaner]` from pyproject.toml (3.11+ needs nothing) · `[all]` everything.
 `code-cleaner version` lists any installed grammar it cannot use.
 
 Without installing: run `python -m code_cleaner ...` from the repository root.
@@ -303,8 +304,43 @@ CodeCleaner(config={
 ```
 
 The CLI has the same switches: `--no-tree-sitter`, `--no-taint`, `--no-ai-checks`, `--style-rules`,
-`--enable-rule ID`, `--disable-rule ID`, `--project-root DIR`, `--language LANG`. `analyze` skips
-`.git`, `node_modules`, virtualenvs, `__pycache__`, `build`, `dist` and `target`.
+`--enable-rule ID`, `--disable-rule ID`, `--project-root DIR`, `--language LANG`, `--known-module NAME`.
+`analyze` skips `.git`, `node_modules`, virtualenvs, `__pycache__`, `build`, `dist` and `target`.
+
+### pyproject.toml
+
+The CLI (`analyze` and `fix`) reads default options from a `[tool.code-cleaner]` table, so CI,
+pre-commit and local runs share one setting:
+
+```toml
+[tool.code-cleaner]
+exclude = ["tests/*", "vendor/*"]
+disable-rule = ["ai-todo-comment"]
+fail-on = "high"
+min-score = 80
+```
+
+| Key | Value | Same as |
+|---|---|---|
+| `exclude` | list of globs | `--exclude` |
+| `disable-rule` | list of rule ids | `--disable-rule` |
+| `enable-rule` | list of style rule ids | `--enable-rule` |
+| `known-modules` | list of module names | `--known-module` |
+| `fail-on` | `critical` `high` `medium` `low` `info` `none` | `--fail-on` |
+| `min-score` | number 0-100 | `--min-score` |
+| `style-rules` | `true` / `false` | `--style-rules` |
+| `taint`, `ai-checks`, `tree-sitter` | `true` / `false` (`false` = `--no-taint`, ...) | `--no-taint`, `--no-ai-checks`, `--no-tree-sitter` |
+
+Keys may use `-` or `_`. The file is `pyproject.toml` in `--project-root` when that is given, otherwise
+the nearest `pyproject.toml` from the current folder upwards. **Command-line flags win:** `--fail-on`,
+`--min-score` and `--enable-rule` replace the file's value, and `--exclude`, `--disable-rule` and
+`--known-module` are added to the file's lists. An on/off option set in the file can only be turned off
+again by editing the file or with `--no-config`, which ignores the table. An invalid value stops with
+exit code 2 and names the key; an unknown key is ignored with a note.
+
+The table is read with the standard library's `tomllib` (Python 3.11+). On Python 3.10, install
+`code-cleaner[toml]` (it adds `tomli`); without it the table is skipped with a note on stderr and only
+command-line options apply. The core still has no required dependencies.
 
 ## Supported languages
 
@@ -395,8 +431,6 @@ Ideas and known gaps, roughly in priority order. None of these exist yet; help i
 - **Cross-function taint tracking** for Python, so input passed into a helper function still reaches
   the SQL, shell and `eval` sinks inside it (the gap shown in the before/after demo above). [#1](https://github.com/ZodiacDog/Code-Cleaner/issues/1)
 - **Inline suppressions** such as `# code-cleaner: ignore[rule-id]` for a single line. [#2](https://github.com/ZodiacDog/Code-Cleaner/issues/2)
-- **Project configuration** read from `[tool.code-cleaner]` in `pyproject.toml`, so teams don't repeat
-  CLI flags. [#3](https://github.com/ZodiacDog/Code-Cleaner/issues/3)
 - **TypeScript** (`.ts`, `.tsx`) support, probably through the tree-sitter TypeScript grammar. [#4](https://github.com/ZodiacDog/Code-Cleaner/issues/4)
 - **Taint tracking for Java.** [#6](https://github.com/ZodiacDog/Code-Cleaner/issues/6)
 - **A PyPI release**, so `pip install` works without the GitHub URL.

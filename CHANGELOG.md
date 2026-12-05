@@ -10,6 +10,12 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ## Unreleased
 
+- **Project defaults from `[tool.code-cleaner]` in `pyproject.toml`** (#3): `exclude`, `disable-rule`,
+  `enable-rule`, `known-modules`, `fail-on`, `min-score`, `style-rules`, `taint`, `ai-checks` and
+  `tree-sitter`, for `analyze` and `fix`. Command-line flags win (scalars replace, `--exclude` /
+  `--disable-rule` / `--known-module` add to the file's lists). Read with `tomllib` on Python 3.11+; on 3.10
+  with `tomli` from the new optional `[toml]` extra, otherwise skipped with a note. New flags `--no-config`
+  and `--known-module NAME`.
 - **Python taint tracking now follows calls one level deep within a file** (#1, #8; thanks @Rahul-pamula).
   A helper that builds and runs a SQL query or shell command from a parameter is summarized once, and a call
   that passes untrusted data into it is reported with a source, call-site and sink trace. Deeper call chains,
