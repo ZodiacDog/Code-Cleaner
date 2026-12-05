@@ -10,17 +10,17 @@ as `{...}`; where such a part ends up in the id it is shown as `*` (for example
 `security/hardcoded-*` covers `security/hardcoded-password`, `security/hardcoded-token`, ...).
 Severity is the severity at the report site. Taint tracking can *raise* the severity
 of a security finding on the same line; context such as literal-only arguments can lower it.
-**320 rule ids** in total.
+**322 rule ids** in total.
 
 
-## v1.2 rules (explicit ids) (63)
+## v1.2 rules (explicit ids) (64)
 
 | Rule id | Severity | Category | Language(s) | Message / description | Source |
 |---|---|---|---|---|---|
 | `ai-debug-print` | LOW | logic | all | Leftover debug print | `code_cleaner/core/ai_checks.py:758 (+1)` |
 | `ai-debugger` | MEDIUM | logic | all | Debugger call left in code: {name}() · Debugger module imported: {a.name} · Debugger left in code: {dbg[1]} | `code_cleaner/core/ai_checks.py:737 (+2)` |
-| `ai-hallucinated-attribute` | HIGH | logic | all | '{a.name}' does not exist in module '{node.module}' (ImportError at runtime; possible hallucinated API) · '{cur.id}.{miss}' does not exist in module '{alias[cur.id]}' (AttributeError at runtime; possible hallucinated API) · '{var}.{attr}' does not exist in Node's '{mod}' module (possible hallucinated API) | `code_cleaner/core/ai_checks.py:559 (+2)` |
-| `ai-hallucinated-import` | HIGH / MEDIUM | logic | all | Import '{mod}' is not in the standard library, not installed, not a local module and not declared in the project's dependencies (possible hallucinated package) · Import '{mod}' is not in the standard library or installed packages (possible hallucinated package) · Package '{pkg}' is not a Node built-in and not declared in package.json (possible hallucinated package) | `code_cleaner/core/ai_checks.py:461 (+2)` |
+| `ai-hallucinated-attribute` | HIGH | logic | all | '{a.name}' does not exist in module '{node.module}' (ImportError at runtime; possible hallucinated API) · '{cur.id}.{miss}' does not exist in module '{alias[cur.id]}' (AttributeError at runtime; possible hallucinated API) · '{var}.{attr}' does not exist in Node's '{mod}' module (possible hallucinated API) | `code_cleaner/core/ai_checks.py:1031 (+2)` |
+| `ai-hallucinated-import` | HIGH / MEDIUM | logic | all | Import '{mod}' is not in the standard library, not installed, not a local module and not declared in the project's dependencies (possible hallucinated package) · Import '{mod}' is not in the standard library or installed packages (possible hallucinated package) · Package '{pkg}' is not a Node built-in and not declared in package.json (possible hallucinated package) | `code_cleaner/core/ai_checks.py:1013 (+2)` |
 | `ai-high-entropy-secret` | MEDIUM | security | all | Possible hardcoded secret in '{name.split('.')[-1]}' (high-entropy string) | `code_cleaner/core/ai_checks.py:179` |
 | `ai-not-implemented` | MEDIUM | logic | all | Function '{fn.name}' is not implemented (raises NotImplementedError) · Not-implemented stub left in code | `code_cleaner/core/ai_checks.py:648 (+1)` |
 | `ai-placeholder-text` | MEDIUM | logic | all | Placeholder left in code: '{m.group(0)[:40]}' | `code_cleaner/core/ai_checks.py:108 (+1)` |
@@ -31,7 +31,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `ai-undeclared-dependency` | LOW | logic | all | Import '{mod}' is a known package but is neither installed nor declared in the project's dependencies | `code_cleaner/core/ai_checks.py:456` |
 | `ai-unreachable-code` | MEDIUM | logic | all | Unreachable code after {_dotted(st.value.func)}() · Unreachable code after endless 'while True' loop (no break) · Condition is always false - this block never runs (+1 variants) | `code_cleaner/core/ai_checks.py:701 (+3)` |
 | `ai-unused-function` | LOW | architecture | all | Function '{name}' is defined but never called in this file | `code_cleaner/core/ai_checks.py:683 (+1)` |
-| `internal-error` | INFO | syntax | all | Internal analyzer error in {name} tier: {type(e).__name__}: {e} · Internal analyzer error in v1.2 checks: {type(e).__name__}: {e} | `code_cleaner/core/base.py:345 (+1)` |
+| `internal-error` | INFO | syntax | all | Internal analyzer error in {name} tier: {type(e).__name__}: {e} · Internal analyzer error in v1.2 checks: {type(e).__name__}: {e} | `code_cleaner/core/base.py:349 (+1)` |
 | `scrawl-bad-operand` | HIGH | syntax | SCRAWL | Does not compile: an operand that does not fit the form, or a bad raw/macro operand | `code_cleaner/languages/scrawl_analyzer.py (SYNTAX_RULES)` |
 | `scrawl-branch-target` | MEDIUM | logic | SCRAWL | {mn} target {t} is past the end of the program ({count} instructions) | `code_cleaner/languages/scrawl_analyzer.py:278` |
 | `scrawl-compile-error` | HIGH | syntax | SCRAWL | The rosetta {tc.version} compiler rejects this line: {message} | `code_cleaner/languages/scrawl_analyzer.py:180` |
@@ -80,8 +80,9 @@ of a security finding on the same line; context such as literal-only arguments c
 | `taint-xss` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: cross-site scripting (CWE-79). Fix: Escape/encode output or use textContent | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
 | `ts-parse-warning` | LOW | syntax | tree-sitter langs | Parser could not understand the code here ({desc}) - possible syntax error or unsupported macro/dialect | `code_cleaner/core/ts_rules.py:49` |
 | `ts-syntax-error` | HIGH | syntax | tree-sitter langs | Syntax error: {desc} (tree-sitter) | `code_cleaner/core/ts_rules.py:43` |
+| `typescript-ts-ignore` | LOW | logic | TypeScript | TypeScript errors suppressed with @ts-{m.group(1)} | `code_cleaner/languages/typescript_analyzer.py:51` |
 
-## Opt-in style rules (always INFO) (72)
+## Opt-in style rules (always INFO) (73)
 
 | Rule id | Severity | Category | Language(s) | Message / description | Source |
 |---|---|---|---|---|---|
@@ -111,7 +112,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `java-arraylist-capacity` | INFO | performance | Java | ArrayList without initial capacity | `code_cleaner/languages/java_analyzer.py:127` |
 | `java-import-order` | INFO | syntax | Java | Imports should be at the top of file | `code_cleaner/languages/java_analyzer.py:71` |
 | `java-yoda` | INFO | logic | Java | Consider 'null == variable' (Yoda condition) | `code_cleaner/languages/java_analyzer.py:99` |
-| `js-semicolon` | INFO | syntax | JavaScript | Missing semicolon | `code_cleaner/languages/javascript_analyzer.py:86` |
+| `js-semicolon` | INFO | syntax | JavaScript, TypeScript | Missing semicolon | `code_cleaner/languages/javascript_analyzer.py:86` |
 | `py-assert` | INFO | security | Python | Assert in production code (removed with -O) | `code_cleaner/languages/python_analyzer.py:323` |
 | `py-line-length` | INFO | syntax | Python | Line exceeds 120 characters | `code_cleaner/languages/python_analyzer.py:117` |
 | `py-list-comprehension` | INFO | performance | Python | Consider using list comprehension | `code_cleaner/languages/python_analyzer.py:235` |
@@ -157,6 +158,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `sql-semicolon` | INFO | syntax | SQL | Missing semicolon at end of statement | `code_cleaner/languages/sql_analyzer.py:54` |
 | `sql-temp-table-drop` | INFO | architecture | SQL | Temp table without explicit DROP | `code_cleaner/languages/sql_analyzer.py:331` |
 | `sql-union-all` | INFO | logic | SQL | Consider UNION ALL if duplicates don't need removal | `code_cleaner/languages/sql_analyzer.py:151` |
+| `typescript-explicit-any` | INFO | logic | TypeScript | Explicit 'any' turns off type checking | `code_cleaner/languages/typescript_analyzer.py:58` |
 
 ## Rules with derived ids (185)
 
@@ -168,11 +170,11 @@ of a security finding on the same line; context such as literal-only arguments c
 | `architecture/class-has-too-many-methods` | HIGH / MEDIUM | architecture | C#, Java, Python, Ruby | Class '{cls['name']}' has too many methods ({len(cls['methods'])}) · Class '{cls['name']}' has too many methods ({len(inner)}) | `code_cleaner/languages/csharp_analyzer.py:159 (+3)` |
 | `architecture/class-has-virtual-methods-but-no-virtual-destructor` | MEDIUM | architecture | C++ | Class '{name}' has virtual methods but no virtual destructor | `code_cleaner/languages/cpp_analyzer.py:153` |
 | `architecture/context-context-should-be-first-parameter` | LOW | architecture | Go | context.Context should be first parameter | `code_cleaner/languages/go_analyzer.py:227` |
-| `architecture/deep-nesting-detected` | MEDIUM | architecture | HTML, JavaScript | Deep nesting detected ({tree['max_depth']} levels) · Deep nesting detected (level {depth}) | `code_cleaner/languages/html_analyzer.py:186 (+1)` |
-| `architecture/function-is-too-long` | MEDIUM | architecture | JavaScript, Python | Function '{func['name']}' is too long ({length} lines) | `code_cleaner/languages/javascript_analyzer.py:217 (+1)` |
+| `architecture/deep-nesting-detected` | MEDIUM | architecture | HTML, JavaScript, TypeScript | Deep nesting detected ({tree['max_depth']} levels) · Deep nesting detected (level {depth}) | `code_cleaner/languages/html_analyzer.py:186 (+1)` |
+| `architecture/function-is-too-long` | MEDIUM | architecture | JavaScript, TypeScript, Python | Function '{func['name']}' is too long ({length} lines) | `code_cleaner/languages/javascript_analyzer.py:217 (+1)` |
 | `architecture/function-missing-docstring` | LOW | architecture | Python | Function '{func['name']}' missing docstring | `code_cleaner/languages/python_analyzer.py:384` |
-| `architecture/function-missing-jsdoc` | LOW | architecture | JavaScript | Function '{func['name']}' missing JSDoc | `code_cleaner/languages/javascript_analyzer.py:228` |
-| `architecture/high-cyclomatic-complexity-in` | HIGH / MEDIUM | architecture | C-family, JavaScript, Python, Ruby | High cyclomatic complexity in '{f['name']}': {cx} · High cyclomatic complexity in '{func['name']}': {cx} · High cyclomatic complexity in '{m['name']}': {m['complexity']} | `code_cleaner/core/cfamily.py:168 (+3)` |
+| `architecture/function-missing-jsdoc` | LOW | architecture | JavaScript, TypeScript | Function '{func['name']}' missing JSDoc | `code_cleaner/languages/javascript_analyzer.py:228` |
+| `architecture/high-cyclomatic-complexity-in` | HIGH / MEDIUM | architecture | C-family, JavaScript, TypeScript, Python, Ruby | High cyclomatic complexity in '{f['name']}': {cx} · High cyclomatic complexity in '{func['name']}': {cx} · High cyclomatic complexity in '{m['name']}': {m['complexity']} | `code_cleaner/core/cfamily.py:168 (+3)` |
 | `architecture/high-query-complexity` | MEDIUM | architecture | SQL | High query complexity: {cx} | `code_cleaner/languages/sql_analyzer.py:288` |
 | `architecture/method-is-too-long` | MEDIUM | architecture | Ruby | Method '{m['name']}' is too long ({length} lines) | `code_cleaner/languages/ruby_analyzer.py:226` |
 | `architecture/naked-return-with-named-return-values-in-a-long-function` | LOW | architecture | Go | Naked return with named return values in a long function | `code_cleaner/languages/go_analyzer.py:235` |
@@ -189,11 +191,11 @@ of a security finding on the same line; context such as literal-only arguments c
 | `logic/bare-clause-catches-all-exceptions` | MEDIUM | logic | Python | Bare 'except' clause catches all exceptions | `code_cleaner/languages/python_analyzer.py:143` |
 | `logic/catching-all-exceptions-be-more-specific` | MEDIUM | logic | C++ | Catching all exceptions - be more specific | `code_cleaner/languages/cpp_analyzer.py:78` |
 | `logic/catching-generic-exception-be-more-specific` | MEDIUM | logic | C#, Java | Catching generic Exception - be more specific | `code_cleaner/languages/csharp_analyzer.py:84 (+1)` |
-| `logic/console-log-should-be-removed-for-production` | LOW | logic | JavaScript | console.log() should be removed for production | `code_cleaner/languages/javascript_analyzer.py:116` |
+| `logic/console-log-should-be-removed-for-production` | LOW | logic | JavaScript, TypeScript | console.log() should be removed for production | `code_cleaner/languages/javascript_analyzer.py:116` |
 | `logic/console-writeline-use-logging-framework` | LOW | logic | C# | Console.WriteLine - use logging framework | `code_cleaner/languages/csharp_analyzer.py:87` |
 | `logic/defer-in-loop-defers-execute-after-function-exits` | HIGH | logic | Go | defer in loop - defers execute after function exits | `code_cleaner/languages/go_analyzer.py:118` |
 | `logic/delete-update-without-where-affects-all-rows` | HIGH | logic | SQL, tree-sitter langs | DELETE/UPDATE without WHERE affects all rows | `code_cleaner/core/ts_rules.py:237 (+1)` |
-| `logic/empty-catch-block-swallows-errors` | HIGH | logic | JavaScript | Empty catch block swallows errors | `code_cleaner/languages/javascript_analyzer.py:124` |
+| `logic/empty-catch-block-swallows-errors` | HIGH | logic | JavaScript, TypeScript | Empty catch block swallows errors | `code_cleaner/languages/javascript_analyzer.py:124` |
 | `logic/empty-catch-block-swallows-exceptions` | HIGH | logic | C#, C++, Java | Empty catch block swallows exceptions | `code_cleaner/languages/cpp_analyzer.py:74 (+2)` |
 | `logic/empty-rescue-block-swallows-errors-silently` | HIGH | logic | Ruby | Empty rescue block swallows errors silently | `code_cleaner/languages/ruby_analyzer.py:103` |
 | `logic/error-explicitly-ignored-with` | MEDIUM | logic | Go | Error explicitly ignored with _ | `code_cleaner/languages/go_analyzer.py:105` |
@@ -220,12 +222,12 @@ of a security finding on the same line; context such as literal-only arguments c
 | `logic/unimplemented-todo-should-be-replaced-before-release` | MEDIUM | logic | Rust | unimplemented!/todo! should be replaced before release | `code_cleaner/languages/rust_analyzer.py:114` |
 | `logic/unreachable-code-after-*-statement` | HIGH | logic | Python | Unreachable code after {kind} statement | `code_cleaner/languages/python_analyzer.py:158` |
 | `logic/use-is-null-is-not-null-instead-of-null` | HIGH | logic | SQL, tree-sitter langs | Use IS NULL / IS NOT NULL instead of = NULL | `code_cleaner/core/ts_rules.py:257 (+1)` |
-| `logic/use-strict-equality-instead-of` | MEDIUM | logic | JavaScript | Use strict equality (===/!==) instead of ==/!= | `code_cleaner/languages/javascript_analyzer.py:108` |
+| `logic/use-strict-equality-instead-of` | MEDIUM | logic | JavaScript, TypeScript | Use strict equality (===/!==) instead of ==/!= | `code_cleaner/languages/javascript_analyzer.py:108` |
 | `logic/variable-assigned-but-never-used` | LOW | logic | Python | Variable '{var}' assigned but never used | `code_cleaner/languages/python_analyzer.py:193` |
 | `performance/boxing-detected-avoid-object-for-value-types` | LOW | performance | C# | Boxing detected - avoid object for value types | `code_cleaner/languages/csharp_analyzer.py:114` |
 | `performance/clone-in-loop-expensive-operation` | LOW | performance | Rust | clone() in loop - expensive operation | `code_cleaner/languages/rust_analyzer.py:130` |
 | `performance/deep-nesting-of-subqueries` | MEDIUM | performance | SQL | Deep nesting of subqueries (depth {best}) | `code_cleaner/languages/sql_analyzer.py:218` |
-| `performance/dom-query-in-loop-cache-the-element` | MEDIUM | performance | JavaScript | DOM query in loop - cache the element | `code_cleaner/languages/javascript_analyzer.py:140` |
+| `performance/dom-query-in-loop-cache-the-element` | MEDIUM | performance | JavaScript, TypeScript | DOM query in loop - cache the element | `code_cleaner/languages/javascript_analyzer.py:140` |
 | `performance/function-*-on-a-column-in-where-prevents-index-usage` | MEDIUM | performance | SQL | Function {fm.group(1)}() on a column in WHERE prevents index usage | `code_cleaner/languages/sql_analyzer.py:189` |
 | `performance/like-with-leading-prevents-index-usage` | MEDIUM | performance | SQL | LIKE with leading % prevents index usage | `code_cleaner/languages/sql_analyzer.py:199` |
 | `performance/pass-by-value-of-consider-const-reference` | LOW | performance | C++ | Pass by value of '{p}' - consider const reference | `code_cleaner/languages/cpp_analyzer.py:97` |
@@ -238,7 +240,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `performance/string-concatenation-in-loop-use-list-and-join` | MEDIUM | performance | Python | String concatenation in loop - use list and join() | `code_cleaner/languages/python_analyzer.py:223` |
 | `performance/string-concatenation-in-loop-use-stringbuilder` | MEDIUM | performance | C#, Java | String concatenation in loop - use StringBuilder | `code_cleaner/languages/csharp_analyzer.py:107 (+1)` |
 | `performance/string-concatenation-in-loop-use-strings-builder` | MEDIUM | performance | Go | String concatenation in loop - use strings.Builder | `code_cleaner/languages/go_analyzer.py:141` |
-| `performance/synchronous-operation-blocks-event-loop` | MEDIUM | performance | JavaScript | Synchronous operation blocks event loop | `code_cleaner/languages/javascript_analyzer.py:149` |
+| `performance/synchronous-operation-blocks-event-loop` | MEDIUM | performance | JavaScript, TypeScript | Synchronous operation blocks event loop | `code_cleaner/languages/javascript_analyzer.py:149` |
 | `performance/synchronous-script-in-blocks-rendering` | LOW | performance | HTML | Synchronous script in <head> blocks rendering | `code_cleaner/languages/html_analyzer.py:129` |
 | `performance/use-flat-map-instead-of-map-flatten` | LOW | performance | Ruby | Use flat_map instead of map.flatten | `code_cleaner/languages/ruby_analyzer.py:134` |
 | `performance/use-reverse-each-instead-of-reverse-each` | LOW | performance | Ruby | Use reverse_each instead of reverse.each | `code_cleaner/languages/ruby_analyzer.py:152` |
@@ -252,9 +254,9 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/command-injection-risk` | CRITICAL / HIGH / MEDIUM | security | C#, C++, Go, Java | Command injection risk ({m.group(1)} with non-literal arguments) · Command injection risk (Process.Start with non-literal arguments) · Command injection risk (+1 variants) | `code_cleaner/languages/cpp_analyzer.py:136 (+3)` |
 | `security/command-injection-risk-subprocess-with-shell-true` | CRITICAL / HIGH | security | Python | Command injection risk - subprocess with shell=True | `code_cleaner/languages/python_analyzer.py:296` |
 | `security/dangerous-procedure-*-allows-os-command-execution` | varies | security | SQL | Dangerous procedure {proc.lower()} allows OS command execution | `code_cleaner/languages/sql_analyzer.py:273` |
-| `security/dangerous-use-of-eval` | CRITICAL | security | JavaScript, Python | Dangerous use of eval() | `code_cleaner/languages/javascript_analyzer.py:23 (+1)` |
+| `security/dangerous-use-of-eval` | CRITICAL | security | JavaScript, TypeScript, Python | Dangerous use of eval() | `code_cleaner/languages/javascript_analyzer.py:23 (+1)` |
 | `security/dangerous-use-of-exec` | CRITICAL | security | Python | Dangerous use of exec() | `code_cleaner/languages/python_analyzer.py:24` |
-| `security/dynamic-code-execution` | HIGH | security | JavaScript | Dynamic code execution (Function constructor) | `code_cleaner/languages/javascript_analyzer.py:24` |
+| `security/dynamic-code-execution` | HIGH | security | JavaScript, TypeScript | Dynamic code execution (Function constructor) | `code_cleaner/languages/javascript_analyzer.py:24` |
 | `security/dynamic-dispatch-on-user-input` | HIGH | security | Ruby | Dynamic dispatch on user input | `code_cleaner/languages/ruby_analyzer.py:204` |
 | `security/dynamic-import-detected` | HIGH | security | Python | Dynamic import detected | `code_cleaner/languages/python_analyzer.py:25` |
 | `security/dynamic-sql-built-by-concatenation-and-executed-sql-injectio` | CRITICAL | security | SQL | Dynamic SQL built by concatenation and executed - SQL injection risk | `code_cleaner/languages/sql_analyzer.py:238` |
@@ -266,7 +268,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/gets-cannot-be-used-safely-use-fgets` | CRITICAL | security | C++ | gets() cannot be used safely - use fgets() | `code_cleaner/languages/cpp_analyzer.py:25` |
 | `security/grant-all-gives-excessive-permissions` | HIGH | security | SQL | GRANT ALL gives excessive permissions | `code_cleaner/languages/sql_analyzer.py:259` |
 | `security/granting-to-public-exposes-to-all-users` | HIGH | security | SQL | Granting to PUBLIC exposes to all users | `code_cleaner/languages/sql_analyzer.py:263` |
-| `security/hardcoded-*` | HIGH | security | C-family, JavaScript, Python | Hardcoded {kind} | `code_cleaner/core/cfamily.py:207 (+2)` |
+| `security/hardcoded-*` | HIGH | security | C-family, JavaScript, TypeScript, Python | Hardcoded {kind} | `code_cleaner/core/cfamily.py:207 (+2)` |
 | `security/hardcoded-connection-string-password` | HIGH | security | C# | Hardcoded connection string password | `code_cleaner/languages/csharp_analyzer.py:132` |
 | `security/html-raw-bypasses-output-encoding` | MEDIUM | security | C# | Html.Raw bypasses output encoding | `code_cleaner/languages/csharp_analyzer.py:33` |
 | `security/html-safe-raw-disables-output-escaping-xss-risk` | MEDIUM | security | Ruby | html_safe/raw disables output escaping - XSS risk | `code_cleaner/languages/ruby_analyzer.py:207` |
@@ -283,16 +285,16 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/os-command-execution` | HIGH | security | Python | OS command execution (os.system) · OS command execution (os.popen) | `code_cleaner/languages/python_analyzer.py:31 (+1)` |
 | `security/post-form-without-visible-csrf-token` | MEDIUM | security | HTML | POST form without visible CSRF token | `code_cleaner/languages/html_analyzer.py:177` |
 | `security/potential-path-traversal-file-path-built-from-input` | MEDIUM | security | Go | Potential path traversal - file path built from input | `code_cleaner/languages/go_analyzer.py:179` |
-| `security/potential-sql-injection-query-built-by-string-concatenation` | CRITICAL / HIGH | security | JavaScript | Potential SQL injection - query built by string concatenation | `code_cleaner/languages/javascript_analyzer.py:186` |
+| `security/potential-sql-injection-query-built-by-string-concatenation` | CRITICAL / HIGH | security | JavaScript, TypeScript | Potential SQL injection - query built by string concatenation | `code_cleaner/languages/javascript_analyzer.py:186` |
 | `security/potential-sql-injection-query-built-from-dynamic-string` | CRITICAL / HIGH | security | Python | Potential SQL injection - query built from dynamic string | `code_cleaner/languages/python_analyzer.py:316` |
-| `security/potential-xss` | HIGH | security | JavaScript | Potential XSS (dangerouslySetInnerHTML) | `code_cleaner/languages/javascript_analyzer.py:28` |
+| `security/potential-xss` | HIGH | security | JavaScript, TypeScript | Potential XSS (dangerouslySetInnerHTML) | `code_cleaner/languages/javascript_analyzer.py:28` |
 | `security/process-execution` | CRITICAL / HIGH | security | C# | Process execution (Process.Start) | `code_cleaner/languages/csharp_analyzer.py:137` |
 | `security/raw-pointer-usage-requires-unsafe` | MEDIUM | security | Rust | Raw pointer usage - requires unsafe | `code_cleaner/languages/rust_analyzer.py:168` |
 | `security/rendering-user-input-xss-path-traversal-risk` | HIGH | security | Ruby | Rendering user input - XSS/path traversal risk | `code_cleaner/languages/ruby_analyzer.py:200` |
 | `security/scanf-without-width-buffer-overflow-risk` | MEDIUM | security | C++ | scanf("%s") without width - buffer overflow risk | `code_cleaner/languages/cpp_analyzer.py:29` |
 | `security/script-loaded-over-plain-http` | MEDIUM | security | HTML | Script loaded over plain HTTP | `code_cleaner/languages/html_analyzer.py:159` |
-| `security/sensitive-data-in-web-storage` | MEDIUM | security | JavaScript | Sensitive data in Web Storage (unencrypted, readable by any script) | `code_cleaner/languages/javascript_analyzer.py:179` |
-| `security/shell-command-execution` | CRITICAL / HIGH | security | C++, JavaScript | Shell command execution ({m.group(1)}) · Shell command execution | `code_cleaner/languages/cpp_analyzer.py:136 (+1)` |
+| `security/sensitive-data-in-web-storage` | MEDIUM | security | JavaScript, TypeScript | Sensitive data in Web Storage (unencrypted, readable by any script) | `code_cleaner/languages/javascript_analyzer.py:179` |
+| `security/shell-command-execution` | CRITICAL / HIGH | security | C++, JavaScript, TypeScript | Shell command execution ({m.group(1)}) · Shell command execution | `code_cleaner/languages/cpp_analyzer.py:136 (+1)` |
 | `security/shell-command-execution-injection-risk` | HIGH / MEDIUM | security | Rust | Shell command execution - injection risk | `code_cleaner/languages/rust_analyzer.py:175` |
 | `security/shelve-uses-pickle-unsafe-for-untrusted-data` | MEDIUM | security | Python | shelve uses pickle - unsafe for untrusted data | `code_cleaner/languages/python_analyzer.py:30` |
 | `security/sp-executesql-on-a-concatenated-string-without-parameters` | HIGH | security | SQL | sp_executesql on a concatenated string without parameters | `code_cleaner/languages/sql_analyzer.py:244` |
@@ -301,7 +303,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/sql-injection-risk-query-built-with-format` | CRITICAL / HIGH | security | Rust | SQL injection risk - query built with format! | `code_cleaner/languages/rust_analyzer.py:192` |
 | `security/sql-injection-risk-use-parameters` | CRITICAL / HIGH | security | C#, tree-sitter langs | SQL injection risk - use parameters | `code_cleaner/core/ts_rules.py:199 (+1)` |
 | `security/sql-injection-risk-use-preparedstatement-with-parameters` | CRITICAL / HIGH | security | Java | SQL injection risk - use PreparedStatement with parameters | `code_cleaner/languages/java_analyzer.py:162` |
-| `security/string-passed-to-*-is-evaluated-as-code` | MEDIUM | security | JavaScript | String passed to {STRING_TIMER.search(line).group(1)}() is evaluated as code | `code_cleaner/languages/javascript_analyzer.py:175` |
+| `security/string-passed-to-*-is-evaluated-as-code` | MEDIUM | security | JavaScript, TypeScript | String passed to {STRING_TIMER.search(line).group(1)}() is evaluated as code | `code_cleaner/languages/javascript_analyzer.py:175` |
 | `security/system-random-is-not-cryptographically-secure-use-randomnumb` | LOW | security | C# | System.Random is not cryptographically secure - use RandomNumberGenerator for security | `code_cleaner/languages/csharp_analyzer.py:28` |
 | `security/target-without-rel` | LOW | security | HTML | target='_blank' without rel='noopener' (security risk) | `code_cleaner/languages/html_analyzer.py:152` |
 | `security/tls-certificate-verification-disabled` | HIGH | security | Go | TLS certificate verification disabled | `code_cleaner/languages/go_analyzer.py:175` |
@@ -310,22 +312,22 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/unencrypted-database-connection` | HIGH | security | SQL | Unencrypted database connection | `code_cleaner/languages/sql_analyzer.py:267` |
 | `security/unsafe-block-detected-bypasses-rust-s-safety-guarantees` | HIGH | security | Rust | unsafe block detected - bypasses Rust's safety guarantees | `code_cleaner/languages/rust_analyzer.py:161` |
 | `security/unsafe-deserialization` | HIGH | security | C#, Java, Python | Unsafe deserialization (insecure formatter) · Unsafe deserialization · Unsafe deserialization (pickle) (+1 variants) | `code_cleaner/languages/csharp_analyzer.py:24 (+5)` |
-| `security/unsafe-document-write` | HIGH | security | JavaScript | Unsafe document.write() | `code_cleaner/languages/javascript_analyzer.py:27` |
+| `security/unsafe-document-write` | HIGH | security | JavaScript, TypeScript | Unsafe document.write() | `code_cleaner/languages/javascript_analyzer.py:27` |
 | `security/unsafe-json-deserialization` | HIGH | security | C# | Unsafe JSON deserialization (TypeNameHandling) | `code_cleaner/languages/csharp_analyzer.py:26` |
 | `security/unsafe-package-used-breaks-type-safety` | MEDIUM | security | Go | unsafe package used - breaks type safety | `code_cleaner/languages/go_analyzer.py:198` |
 | `security/unsafe-yaml-loading` | HIGH | security | Python | Unsafe YAML loading | `code_cleaner/languages/python_analyzer.py:309` |
 | `security/weak-hash-algorithm` | MEDIUM | security | Java | Weak hash algorithm (MD5/SHA-1) | `code_cleaner/languages/java_analyzer.py:147` |
 | `security/xss-risk` | HIGH | security | C# | XSS risk (InnerHtml assignment) | `code_cleaner/languages/csharp_analyzer.py:30` |
 | `security/xss-risk-with-allowhtml` | MEDIUM | security | C# | XSS risk with AllowHtml | `code_cleaner/languages/csharp_analyzer.py:32` |
-| `security/xss-risk-with-innerhtml` | HIGH | security | JavaScript | XSS risk with innerHTML | `code_cleaner/languages/javascript_analyzer.py:25` |
-| `security/xss-risk-with-insertadjacenthtml` | HIGH | security | JavaScript | XSS risk with insertAdjacentHTML() | `code_cleaner/languages/javascript_analyzer.py:26` |
+| `security/xss-risk-with-innerhtml` | HIGH | security | JavaScript, TypeScript | XSS risk with innerHTML | `code_cleaner/languages/javascript_analyzer.py:25` |
+| `security/xss-risk-with-insertadjacenthtml` | HIGH | security | JavaScript, TypeScript | XSS risk with insertAdjacentHTML() | `code_cleaner/languages/javascript_analyzer.py:26` |
 | `security/yaml-load-is-unsafe-allows-code-execution` | HIGH | security | Ruby | YAML.load is unsafe - allows code execution | `code_cleaner/languages/ruby_analyzer.py:192` |
 | `syntax/*-block-missing` | HIGH | syntax | Ruby | {tree['unclosed']} block(s) missing 'end' (likely syntax error) | `code_cleaner/languages/ruby_analyzer.py:51` |
 | `syntax/avoid-select-specify-columns-explicitly` | MEDIUM | syntax | SQL, tree-sitter langs | Avoid SELECT * - specify columns explicitly | `code_cleaner/core/ts_rules.py:270 (+1)` |
 | `syntax/closing-without-matching-opening-tag` | LOW | syntax | HTML | Closing </{el['tag']}> without matching opening tag | `code_cleaner/languages/html_analyzer.py:52` |
 | `syntax/constant-should-be-screaming-snake-case` | LOW | syntax | Rust | Constant should be SCREAMING_SNAKE_CASE | `code_cleaner/languages/rust_analyzer.py:84` |
 | `syntax/deprecated-tag` | LOW | syntax | HTML | Deprecated <{el['tag']}> tag | `code_cleaner/languages/html_analyzer.py:58` |
-| `syntax/esprima-could-not-parse-this-file` | CRITICAL / LOW | syntax | JavaScript | esprima could not parse this file (it supports up to ES2017): {tree['parse_error']} | `code_cleaner/languages/javascript_analyzer.py:66` |
+| `syntax/esprima-could-not-parse-this-file` | CRITICAL / LOW | syntax | JavaScript, TypeScript | esprima could not parse this file (it supports up to ES2017): {tree['parse_error']} | `code_cleaner/languages/javascript_analyzer.py:66` |
 | `syntax/exported-*-should-have-comment` | LOW | syntax | Go | Exported {m.group(1)} '{m.group(2)}' should have comment | `code_cleaner/languages/go_analyzer.py:69` |
 | `syntax/header-file-missing-include-guard-or-pragma-once` | MEDIUM | syntax | C++ | Header file missing include guard or #pragma once | `code_cleaner/languages/cpp_analyzer.py:59` |
 | `syntax/javalang-could-not-parse-this-file` | CRITICAL / LOW | syntax | Java | javalang could not parse this file (snippet or syntax newer than Java 8): {tree['parse_error']} | `code_cleaner/languages/java_analyzer.py:51` |
@@ -338,13 +340,13 @@ of a security finding on the same line; context such as literal-only arguments c
 | `syntax/reserved-word-used-as-column-name` | MEDIUM | syntax | SQL | Reserved word '{first.group(1)}' used as column name | `code_cleaner/languages/sql_analyzer.py:100` |
 | `syntax/reserved-word-used-as-identifier` | MEDIUM | syntax | SQL | Reserved word '{m.group(1)}' used as identifier | `code_cleaner/languages/sql_analyzer.py:83` |
 | `syntax/struct-name-should-be-pascalcase` | LOW | syntax | Rust | Struct name should be PascalCase | `code_cleaner/languages/rust_analyzer.py:80` |
-| `syntax/syntax-error` | CRITICAL / HIGH / LOW | syntax | Java, JavaScript, Python | Syntax error: {tree['parse_error']} · Syntax error: {tree['error']} | `code_cleaner/languages/java_analyzer.py:51 (+2)` |
+| `syntax/syntax-error` | CRITICAL / HIGH / LOW | syntax | Java, JavaScript, TypeScript, Python | Syntax error: {tree['parse_error']} · Syntax error: {tree['error']} | `code_cleaner/languages/java_analyzer.py:51 (+2)` |
 | `syntax/unbalanced-braces` | HIGH | syntax | Rust | Unbalanced braces (likely syntax error) | `code_cleaner/languages/rust_analyzer.py:47` |
-| `syntax/unbalanced-braces-brackets-parentheses` | HIGH | syntax | C#, C++, Java, JavaScript | Unbalanced braces/brackets/parentheses (likely syntax error) | `code_cleaner/languages/cpp_analyzer.py:51 (+3)` |
+| `syntax/unbalanced-braces-brackets-parentheses` | HIGH | syntax | C#, C++, Java, JavaScript, TypeScript | Unbalanced braces/brackets/parentheses (likely syntax error) | `code_cleaner/languages/cpp_analyzer.py:51 (+3)` |
 | `syntax/unbalanced-braces-parentheses` | HIGH | syntax | Go | Unbalanced braces/parentheses (likely syntax error) | `code_cleaner/languages/go_analyzer.py:48` |
 | `syntax/unclosed-tag` | MEDIUM | syntax | HTML | Unclosed <{el['tag']}> tag | `code_cleaner/languages/html_analyzer.py:48` |
 | `syntax/unused-import` | MEDIUM | syntax | Go | Unused import: {imp['path']} | `code_cleaner/languages/go_analyzer.py:59` |
 | `syntax/unused-variable-prefix-with-if-intentional` | MEDIUM | syntax | Rust | Unused variable '{name}' - prefix with _ if intentional | `code_cleaner/languages/rust_analyzer.py:61` |
-| `syntax/use-or-instead-of` | LOW | syntax | JavaScript | Use 'let' or 'const' instead of 'var' | `code_cleaner/languages/javascript_analyzer.py:90` |
+| `syntax/use-or-instead-of` | LOW | syntax | JavaScript, TypeScript | Use 'let' or 'const' instead of 'var' | `code_cleaner/languages/javascript_analyzer.py:90` |
 | `syntax/variable-doesn-t-need-to-be-mutable` | LOW | syntax | Rust | Variable '{name}' doesn't need to be mutable | `code_cleaner/languages/rust_analyzer.py:74` |
 

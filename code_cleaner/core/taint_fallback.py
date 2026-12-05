@@ -3,7 +3,7 @@ Code Cleaner - pattern-based taint fallback (v1.2)
 ML Innovations - M. L. McKnight
 Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 engineering
 
-Used for JavaScript, C#, C++, Go, Ruby and Rust when tree-sitter is NOT installed.
+Used for JavaScript, TypeScript, C#, C++, Go, Ruby and Rust when tree-sitter is NOT installed.
 Line-oriented and approximate: tracks `name = <expr>` assignments inside each function
 (comments removed), marks names whose right-hand side mentions an untrusted source or an
 already tainted name, and reports sink calls whose argument text mentions a tainted name
@@ -86,6 +86,7 @@ CONFIG = {
          (C(r'(?<![\w.:>])(?:fopen|remove|unlink)\s*\('), 'path-traversal', True)],
         C(r'\b(?:atoi|atol|strtol|stoi)\s*\('), None),
 }
+CONFIG['typescript'] = CONFIG['javascript']
 OUT_ARG = {
     'cpp': C(r'\b(?:fgets|gets|scanf|fscanf|getline|recv|read)\s*\((?P<args>[^;]*)'),
     'rust': C(r'\.(?:read_line|read_to_string)\s*\(\s*&\s*mut\s+(?P<args>\w+)'),
@@ -94,6 +95,8 @@ OUT_ARG = {
 ASSIGN = C(r'^\s*(?:(?:const|let|var|my|auto|string|String|char\s*\*?|std::string|int|final|val)\s+)?'
            r'(?P<lhs>[\w$@]+(?:\s*,\s*[\w$@]+)*|\{[^}]*\}|\[[^\]]*\]|[\w$@]+(?:\.[\w$]+)+)\s*'
            r'(?::=|\+=|=|<<)(?![=~])\s*(?P<rhs>.+)$')
+# TypeScript: `const x: Type = ...` -> `const x = ...` before the assignment regex (same line count)
+TS_DECL_TYPE = C(r'^(\s*(?:export\s+)?(?:const|let|var)\s+[\w$]+)\s*:\s*[^=;]+?(?==(?![=>]))', re.M)
 LET_MUT = C(r'^\s*let\s+(?:mut\s+)?(?P<lhs>\w+)\s*(?::[^=]+)?=\s*(?P<rhs>.+)$')
 
 
@@ -149,6 +152,8 @@ def fallback_taint(lang: str, code: str, func_lines: Sequence[int], issues: List
         text = strip_code(code, style, keep_strings=True)
     except Exception:
         return issues
+    if lang == 'typescript':
+        text = TS_DECL_TYPE.sub(r'\1 ', text)
     starts = set(func_lines or ())
     env: Dict[str, Taint] = {}
     src_lines = code.split('\n')

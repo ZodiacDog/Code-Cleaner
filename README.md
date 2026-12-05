@@ -13,11 +13,11 @@ v1.0 January 16, 2026 · v1.1 fix release · v1.2 November 2026
 ![Core dependencies: 0](https://img.shields.io/badge/core_dependencies-0-brightgreen.svg)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-### Catch the bugs AI-written code leaves behind, in 11 languages, with one command.
+### Catch the bugs AI-written code leaves behind, in 12 languages, with one command.
 
 Hallucinated imports, hardcoded API keys, `eval()` on user input, shell commands built from strings,
-bare `except:` blocks, leftover debug prints. Code Cleaner finds them in Python, JavaScript, Java, C#,
-C++, SQL, Go, Ruby, Rust, HTML and SCRAWL, gives every file a quality score and a security grade, writes SARIF
+bare `except:` blocks, leftover debug prints. Code Cleaner finds them in Python, JavaScript, TypeScript,
+Java, C#, C++, SQL, Go, Ruby, Rust, HTML and SCRAWL, gives every file a quality score and a security grade, writes SARIF
 for GitHub code scanning, and can fail your CI build before the bad code ships. The core is pure Python
 standard library: no third-party dependencies, no account, no server, works offline.
 
@@ -96,7 +96,7 @@ agent tool-server ([`examples/demo/`](examples/demo/)).
   source→sink trace. See [docs/taint-tracking.md](docs/taint-tracking.md).
 - **AI-mistake checks**: hallucinated imports and APIs, placeholders and stubs, TODOs, hardcoded secrets
   and tokens, unused functions, unreachable code, leftover debug output.
-- **tree-sitter** (optional) for C#, C++, Go, Ruby, Rust and SQL, with pattern-based analyzers as fallback.
+- **tree-sitter** (optional) for C#, C++, Go, Ruby, Rust, SQL and TypeScript, with pattern-based analyzers as fallback.
 - **AI fix loop**: `code-cleaner fix` sends findings to any OpenAI-compatible LLM (or an offline mock),
   re-analyzes the answer and repeats until a score threshold is met. See [docs/fix-loop.md](docs/fix-loop.md).
 - **Output**: text, JSON and SARIF 2.1.0 (validated against the OASIS schema). Exit codes for CI gates.
@@ -108,7 +108,7 @@ agent tool-server ([`examples/demo/`](examples/demo/)).
 Linters check style, and big SAST suites are heavy to set up for small projects. A lot of code is now
 written or pasted from LLMs, and it fails in its own ways: imports of packages that don't exist,
 `# your code here` placeholders, leaked API keys, user input passed straight to `os.system`.
-Code Cleaner targets that gap. It installs with `pip`, runs offline, covers 11 languages with one
+Code Cleaner targets that gap. It installs with `pip`, runs offline, covers 12 languages with one
 command, and gives LLMs machine-readable feedback so they can fix their own output.
 
 ## Install
@@ -130,7 +130,7 @@ pip install -e ".[all]"        # editable install for development
 code-cleaner version           # shows which optional components were found
 ```
 
-Extras: `[treesitter]` tree-sitter + 7 grammars · `[js]` esprima · `[java]` javalang ·
+Extras: `[treesitter]` tree-sitter + 8 grammar packages · `[js]` esprima · `[java]` javalang ·
 `[llm]` (no dependencies; the LLM client uses the standard library) · `[toml]` tomli on Python 3.10, to
 read `[tool.code-cleaner]` from pyproject.toml (3.11+ needs nothing) · `[all]` everything.
 `code-cleaner version` lists any installed grammar it cannot use.
@@ -362,12 +362,13 @@ debug(value)         # code-cleaner: ignore                             (every f
 ```
 
 Use the language's own comment marker: `#` in Python, Ruby and SCRAWL; `//` or `/* ... */` in
-JavaScript, Java, C#, C/C++, Go and Rust; `--` or `/* ... */` in SQL; `<!-- ... -->` in HTML. A comment
-with a different rule id suppresses nothing, and only the line that carries the comment is affected
-(for a finding on a multi-line statement, put it on the line the finding is reported on). Suppressed
-findings do not count towards the score or the CI gate; the number dropped is in `metrics['suppressed']`.
-`--no-inline-suppressions` (or `'inline_suppressions': False`) ignores the comments and reports
-everything, for example for an audit. `--disable-rule ID` still turns a rule off everywhere.
+JavaScript, TypeScript, Java, C#, C/C++, Go and Rust; `--` or `/* ... */` in SQL; `<!-- ... -->` in
+HTML. A comment with a different rule id suppresses nothing, and only the line that carries the comment
+is affected (for a finding on a multi-line statement, put it on the line the finding is reported on).
+Suppressed findings do not count towards the score or the CI gate; the number dropped is in
+`metrics['suppressed']`. `--no-inline-suppressions` (or `'inline_suppressions': False`) ignores the
+comments and reports everything, for example for an audit. `--disable-rule ID` still turns a rule off
+everywhere.
 
 ## Supported languages
 
@@ -375,6 +376,7 @@ everything, for example for an audit. `--disable-rule ID` still turns a rule off
 |---|---|---|---|---|
 | Python | `.py` `.pyw` | stdlib `ast` (always) | - | `ast` engine, per function |
 | JavaScript | `.js` `.jsx` `.mjs` `.cjs` | esprima (`[js]`, ES2017 syntax) | pattern-based | tree-sitter engine (`[treesitter]`) or line-based |
+| TypeScript | `.ts` `.tsx` `.mts` `.cts` | tree-sitter (`[treesitter]`; `tsx` grammar for `.tsx`) | pattern-based | tree-sitter engine or line-based |
 | Java | `.java` | javalang (`[java]`) | pattern-based | - |
 | C# | `.cs` | tree-sitter (`[treesitter]`) | pattern-based | tree-sitter engine or line-based |
 | C++ (and C) | `.cpp` `.cc` `.cxx` `.c` `.h` `.hpp` `.hh` `.hxx` | tree-sitter | pattern-based | tree-sitter engine or line-based |
@@ -441,6 +443,11 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 - The pattern-based analyzers (used when a parser is missing) can miss problems hidden by macros,
   templates, heredocs or unusual formatting, and rarely report a false positive.
 - esprima only understands JavaScript up to ES2017; newer syntax falls back to patterns (one LOW note).
+- TypeScript runs the JavaScript rules plus `@ts-ignore` and (style) explicit-`any` checks; it does not
+  type-check. Without tree-sitter there are no exact syntax errors (only the brace-balance heuristic), and
+  function detection is regex-based, so unusual signatures (for example nested parentheses in a parameter
+  type) can be missed. Imports resolved through tsconfig `paths`/`baseUrl` are recognized; other resolver
+  setups may need `known_modules`.
 - `ai-hallucinated-import` decides from installed packages and the project's dependency files; run it in
   the project's environment or pass `--project-root` / `known_modules` to avoid false reports.
 - The OpenAI-compatible provider is tested offline only: unit tests with a stubbed HTTP layer, and an
@@ -455,7 +462,6 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 
 Ideas and known gaps, roughly in priority order. None of these exist yet; help is welcome on all of them.
 
-- **TypeScript** (`.ts`, `.tsx`) support, probably through the tree-sitter TypeScript grammar. [#4](https://github.com/ZodiacDog/Code-Cleaner/issues/4)
 - **Taint tracking for Java.** [#6](https://github.com/ZodiacDog/Code-Cleaner/issues/6)
 - **A PyPI release**, so `pip install` works without the GitHub URL.
 
@@ -498,7 +504,7 @@ people find it.
 ```bash
 pip install -e ".[all]"
 python -m unittest discover -s tests -t . -v      # unit + repository tests
-python tests/test_all_languages.py                # smoke test, all 11 languages
+python tests/test_all_languages.py                # smoke test, all 12 languages
 python tests/stress_test_suite.py                 # 240 robustness checks
 python tests/benchmark.py                         # timings
 python scripts/gen_rules_doc.py                   # regenerate docs/rules.md after changing rules

@@ -39,7 +39,7 @@ CAT_L = IssueCategory.LOGIC
 CAT_S = IssueCategory.SECURITY
 CAT_A = IssueCategory.ARCHITECTURE
 
-STYLE_OF = {Language.PYTHON: 'python', Language.JAVASCRIPT: 'js', Language.JAVA: 'c', Language.CSHARP: 'c',
+STYLE_OF = {Language.PYTHON: 'python', Language.JAVASCRIPT: 'js', Language.TYPESCRIPT: 'js', Language.JAVA: 'c', Language.CSHARP: 'c',
             Language.CPP: 'c', Language.SQL: 'sql', Language.GO: 'go', Language.RUBY: 'ruby',
             Language.RUST: 'rust', Language.HTML: 'html', Language.SCRAWL: 'scrawl'}
 
@@ -807,6 +807,9 @@ DEBUG_PRINT_PATTERNS = {
     Language.RUBY: re.compile(r'^\s*(?:p|pp)\s+(?!\s*=)\S|^\s*puts\s+["\'](?:debug|DEBUG|here|>>>)'),
     Language.JAVA: re.compile(r'\.printStackTrace\s*\(\s*\)'),
 }
+# TypeScript is JavaScript with types: same stubs, debugger statements and debug prints
+for _table in (STUB_PATTERNS, DEBUGGER_PATTERNS, DEBUG_PRINT_PATTERNS):
+    _table[Language.TYPESCRIPT] = _table[Language.JAVASCRIPT]
 
 
 def text_checks(lang: Language, code: str, existing: List[Issue]) -> List[Issue]:
@@ -847,6 +850,18 @@ def _strip_style_text(code: str, lang: Language) -> str:
         return code
 
 
+JS_MODIFIERS = r'(?:(?:public|private|protected|static|readonly|abstract|override|async|get|set)\s+)*'
+
+
+def _js_exported_or_method(lines: List[str], line_no: int, name: str) -> bool:
+    """An `export`ed function or a class method/constructor: used from outside, not dead code."""
+    line = lines[line_no - 1] if 0 < line_no <= len(lines) else ''
+    if name == 'constructor' or re.match(r'\s*export\b', line):
+        return True
+    # a method header: `name(...)` / `public async name<T>(...)` (no `function` keyword, no `=`)
+    return bool(re.match(r'\s*' + JS_MODIFIERS + re.escape(name) + r'\s*(?:<[^()]*>)?\s*\(', line))
+
+
 def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> List[Issue]:
     """Functions never referenced elsewhere in the file. Only where 'unused' is meaningful:
     Go unexported, Rust non-pub (not tests/main), C/C++ static, JavaScript module files with
@@ -857,7 +872,8 @@ def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> 
     counts: Dict[str, int] = {}
     for m in re.finditer(r'[A-Za-z_$][\w$]*', text):
         counts[m.group(0)] = counts.get(m.group(0), 0) + 1
-    module_js = lang == Language.JAVASCRIPT and re.search(r'\bexport\b|\bmodule\.exports\b|\brequire\s*\(|\bimport\s', text)
+    lines = text.split('\n')
+    module_js = lang in (Language.JAVASCRIPT, Language.TYPESCRIPT) and re.search(r'\bexport\b|\bmodule\.exports\b|\brequire\s*\(|\bimport\s', text)
     issues = []
     for f in functions:
         name = (f.get('name') or '').split('::')[-1].split('.')[-1]
@@ -872,8 +888,9 @@ def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> 
         elif lang == Language.CPP:
             ok = 'static' in (f.get('mods') or '') or bool(re.search(r'\bstatic\b', header.split('(')[0]))
             ok = ok and '::' not in (f.get('name') or '')
-        elif lang == Language.JAVASCRIPT:
-            ok = bool(module_js) and not name.startswith(('test', 'on'))
+        elif lang in (Language.JAVASCRIPT, Language.TYPESCRIPT):
+            ok = bool(module_js) and not name.startswith(('test', 'on')) and \
+                not _js_exported_or_method(lines, f['line'], name)
         else:
             ok = False
         if ok:
@@ -883,8 +900,8 @@ def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> 
 
 
 # tree-sitter unreachable-code detection
-TS_BLOCKS = {'javascript': {'statement_block'}, 'go': {'block', 'statement_list'}, 'csharp': {'block'},
-             'cpp': {'compound_statement'}, 'rust': {'block'}}
+TS_BLOCKS = {'javascript': {'statement_block'}, 'typescript': {'statement_block'}, 'tsx': {'statement_block'},
+             'go': {'block', 'statement_list'}, 'csharp': {'block'}, 'cpp': {'compound_statement'}, 'rust': {'block'}}
 TS_TERMINATORS = {'return_statement', 'throw_statement', 'break_statement', 'continue_statement',
                   'goto_statement'}
 
@@ -943,6 +960,33 @@ JS_BIND = re.compile(r'''\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\
                      r'''\bimport\s+(?:\*\s+as\s+)?([A-Za-z_$][\w$]*)\s+from\s+["'](?:node:)?([\w/]+)["']''')
 
 
+def module_aliases(root: str) -> Optional[Tuple[Tuple[str, ...], frozenset]]:
+    """Import specifiers that are project modules, not packages, per tsconfig.json / jsconfig.json:
+    (`paths` alias prefixes such as '@/' or '@app/', names of entries under `baseUrl`).
+    ((), {}) when there is no config; None when one exists but cannot be read (then imports are
+    not judged at all, to avoid false 'hallucinated package' reports)."""
+    import json
+    for name in ('tsconfig.json', 'jsconfig.json'):
+        p = os.path.join(root, name)
+        if not os.path.isfile(p):
+            continue
+        try:
+            text = re.sub(r',(\s*[}\]])', r'\1', strip_code(_read(p), 'js', keep_strings=True))   # JSONC
+            opts = json.loads(text).get('compilerOptions') or {}
+        except Exception:
+            return None
+        prefixes = tuple(k.rstrip('*') for k in (opts.get('paths') or {}) if isinstance(k, str) and k.rstrip('*'))
+        entries = set()
+        base = opts.get('baseUrl')
+        if isinstance(base, str):
+            try:
+                entries = {os.path.splitext(e)[0] for e in os.listdir(os.path.join(root, base))}
+            except OSError:
+                pass
+        return prefixes, frozenset(entries)
+    return (), frozenset()
+
+
 def js_import_checks(code: str, file_path: str, config) -> List[Issue]:
     issues = []
     try:
@@ -953,11 +997,15 @@ def js_import_checks(code: str, file_path: str, config) -> List[Issue]:
     manifest = node_manifest(root) if root else None
     known = set(getattr(config, 'known_modules', None) or ())
     lines = text.split('\n')
-    if manifest is not None:
+    aliases = module_aliases(root) if root else ((), frozenset())
+    if manifest is not None and aliases is not None:
+        prefixes, entries = aliases
         for no, line in enumerate(lines, 1):
             for m in JS_REQUIRE.finditer(line):
                 spec = m.group(1)
                 if spec.startswith(('.', '/', '~', '#', 'http:', 'https:', 'data:')) or spec.startswith('node:'):
+                    continue
+                if (prefixes and spec.startswith(prefixes)) or spec.split('/')[0] in entries:
                     continue
                 pkg = '/'.join(spec.split('/')[:2]) if spec.startswith('@') else spec.split('/')[0]
                 if spec in NODE_BUILTINS or pkg in NODE_BUILTINS or pkg in manifest or pkg in known:

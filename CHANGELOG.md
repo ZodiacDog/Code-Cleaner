@@ -10,6 +10,15 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ## Unreleased
 
+- **TypeScript support** (`.ts`, `.tsx`, `.mts`, `.cts`; #4). TypeScript runs every JavaScript rule plus
+  `typescript-ts-ignore` (`@ts-ignore` / `@ts-nocheck`, LOW) and the style rule `typescript-explicit-any`.
+  With the `[treesitter]` extra (now including `tree-sitter-typescript`; the `tsx` grammar is used for
+  `.tsx`) it gets exact syntax errors, AST functions and complexity, unreachable-code checks and the
+  JavaScript taint sources and sinks on the tree-sitter engine; without it, a TypeScript-aware regex
+  fallback and the line-based taint fallback. `ai-hallucinated-import` (JavaScript and TypeScript) now
+  treats tsconfig/jsconfig `paths` aliases and `baseUrl` folders as project modules.
+- Fix: `ai-unused-function` no longer reports exported JavaScript/TypeScript functions, class methods or
+  constructors (they are used from outside the file).
 - **Inline suppression comments** (#2). `# code-cleaner: ignore[rule-id]` at the end of a line drops that
   rule's finding on that line; `ignore[rule-a, rule-b]` takes several ids (with `*` wildcards) and a bare
   `ignore` drops every finding on the line. Each language uses its own comment marker (`#`, `//`, `/* */`,

@@ -18,6 +18,7 @@ class Language(Enum):
     """Supported programming languages"""
     PYTHON = "python"
     JAVASCRIPT = "javascript"
+    TYPESCRIPT = "typescript"
     JAVA = "java"
     CSHARP = "csharp"
     CPP = "cpp"
@@ -34,6 +35,8 @@ EXTENSION_MAP = {
     '.py': Language.PYTHON, '.pyw': Language.PYTHON,
     '.js': Language.JAVASCRIPT, '.mjs': Language.JAVASCRIPT, '.cjs': Language.JAVASCRIPT,
     '.jsx': Language.JAVASCRIPT,
+    '.ts': Language.TYPESCRIPT, '.tsx': Language.TYPESCRIPT, '.mts': Language.TYPESCRIPT,
+    '.cts': Language.TYPESCRIPT,
     '.java': Language.JAVA,
     '.cs': Language.CSHARP,
     '.cpp': Language.CPP, '.cc': Language.CPP, '.cxx': Language.CPP, '.c': Language.CPP,
@@ -324,11 +327,12 @@ class LanguageAnalyzer(ABC):
             raise TypeError(f"code must be str, not {type(code).__name__}")
         self._file_path = file_path or ""
         tree = self.parser.parse(code)
-        # v1.2: optional tree-sitter parse (C#, C++, Go, Ruby, Rust, SQL; JavaScript for taint)
+        # v1.2: optional tree-sitter parse (C#, C++, Go, Ruby, Rust, SQL, TypeScript; JavaScript for taint)
         ts_tree = None
-        if self.TS_LANG and self.config.use_tree_sitter():
+        grammar = self.tree_sitter_grammar(code, self._file_path)
+        if grammar and self.config.use_tree_sitter():
             from .treesitter import parse as ts_parse
-            ts_tree = ts_parse(self.TS_LANG, code)
+            ts_tree = ts_parse(grammar, code)
             if ts_tree is not None and self.TS_ATTACH and isinstance(tree, dict):
                 tree['ts'] = ts_tree
 
@@ -421,6 +425,10 @@ class LanguageAnalyzer(ABC):
         for alias, src in self.METRIC_ALIASES.items():
             metrics[alias] = metrics[src]
         return metrics
+
+    def tree_sitter_grammar(self, code: str, file_path: str) -> Optional[str]:
+        """Grammar used for this file (TS_LANG; TypeScript picks 'tsx' for .tsx files)."""
+        return self.TS_LANG
 
     # ---- style-rule helper ----
     def style(self, rule_id: str, category: IssueCategory, message: str, line: int, **kw) -> List[Issue]:

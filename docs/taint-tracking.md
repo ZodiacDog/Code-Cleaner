@@ -8,7 +8,7 @@ A flow becomes a `taint-*` finding rated CRITICAL or HIGH, with a trace of the s
 | Language | Engine | Module |
 |---|---|---|
 | Python | `ast`, inter-statement + one-level intra-file calls | `core/py_taint.py` |
-| JavaScript, C#, C++, Go, Ruby, Rust | tree-sitter data-flow engine (with `[treesitter]`) | `core/ts_engine.py`, `core/ts_specs.py` |
+| JavaScript, TypeScript, C#, C++, Go, Ruby, Rust | tree-sitter data-flow engine (with `[treesitter]`) | `core/ts_engine.py`, `core/ts_specs.py` |
 | same, without tree-sitter | line-based fallback | `core/taint_fallback.py` |
 | Java, HTML, SQL | none | - |
 
@@ -20,7 +20,7 @@ built in a variable and executed later. The fallback works line by line with the
 
 | Kind | Examples |
 |---|---|
-| Remote | Flask/Django/FastAPI `request.*`, route-handler parameters, Express `req.*`, Go `*http.Request`, C# `[Http*]` action parameters, Rails `params`, `input()`, `stdin`, `gets`, `cin`, `fgets`, `read_line`, sockets |
+| Remote | Flask/Django/FastAPI `request.*`, route-handler parameters, Express `req.*` (JavaScript and TypeScript), Go `*http.Request`, C# `[Http*]` action parameters, Rails `params`, `input()`, `stdin`, `gets`, `cin`, `fgets`, `read_line`, sockets |
 | Local | environment variables, `sys.argv` / `os.Args` / `argv` / `env::args`, file contents, command-line flags |
 
 ## Sinks and rule ids
