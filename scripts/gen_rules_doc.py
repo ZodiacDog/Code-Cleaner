@@ -236,7 +236,8 @@ def build() -> str:
     out = ["# Rules reference", "",
            "Generated from the source code by `python scripts/gen_rules_doc.py`. Do not edit by hand.", "",
            "Every finding carries a rule id (`Issue.effective_rule_id`; JSON `rule_id`; SARIF `ruleId`). Use it with",
-           "`disabled_rules` / `--disable-rule`. Rules whose id contains `/` are the v1.0/v1.1 rules: their id is",
+           "`disabled_rules` / `--disable-rule` (every file), or in a `code-cleaner: ignore[rule-id]` comment on the",
+           "finding's own line (see the README). Rules whose id contains `/` are the v1.0/v1.1 rules: their id is",
            "derived from the category and message (`derive_rule_id`), and runtime parts of the message are shown",
            "as `{...}`; where such a part ends up in the id it is shown as `*` (for example\n"
            "`security/hardcoded-*` covers `security/hardcoded-password`, `security/hardcoded-token`, ...).\n"

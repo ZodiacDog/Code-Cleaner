@@ -37,6 +37,7 @@ OPTIONS = {
     'taint': ('no_taint', 'not_bool'),
     'ai-checks': ('no_ai_checks', 'not_bool'),
     'tree-sitter': ('no_tree_sitter', 'not_bool'),
+    'inline-suppressions': ('no_inline_suppressions', 'not_bool'),
 }
 ALIASES = {'disable-rules': 'disable-rule', 'disabled-rules': 'disable-rule', 'enable-rules': 'enable-rule',
            'enabled-rules': 'enable-rule', 'excludes': 'exclude'}
