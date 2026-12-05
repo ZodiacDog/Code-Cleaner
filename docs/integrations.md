@@ -82,6 +82,10 @@ repos:
 The hooks run on staged files of the supported types. Without `additional_dependencies` the core
 (standard library) analyzers are used.
 
+The hooks read `[tool.code-cleaner]` from your `pyproject.toml` too (see the README, "pyproject.toml"),
+so `exclude`, `disable-rule` and the other defaults apply to staged files. The hooks pass
+`--fail-on`, which wins over `fail-on` in the file; set `args: []` to use the file's value instead.
+
 ## SARIF in other tools
 
 The SARIF 2.1.0 output validates against the OASIS schema. It opens in the VS Code
