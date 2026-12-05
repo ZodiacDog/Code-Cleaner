@@ -34,6 +34,14 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
   `--disable-rule` / `--known-module` add to the file's lists). Read with `tomllib` on Python 3.11+; on 3.10
   with `tomli` from the new optional `[toml]` extra, otherwise skipped with a note. New flags `--no-config`
   and `--known-module NAME`.
+- **Taint tracking for Java** (#6): servlet request data (`getParameter*`, `getHeader`, `getCookies`, ...) and
+  Spring / JAX-RS handler parameters (`@RequestParam`, `@PathVariable`, `@RequestBody`, `@QueryParam`, ...)
+  are followed to JDBC / `JdbcTemplate` SQL, `Runtime.exec` / `ProcessBuilder`, `ScriptEngine.eval`,
+  `ObjectInputStream`, file paths, the servlet response writer, `sendRedirect`, `new URL` / `RestTemplate` and
+  `Class.forName`, with a source-to-sink trace. Uses the tree-sitter engine with the new `tree-sitter-java`
+  grammar in `[treesitter]`, or the line-based fallback. Parameterized queries (`?` placeholders) and numeric
+  parsing (`Integer.parseInt`) count as sanitizers. The line-based fallback also picks up every handler
+  parameter on a line and, for Java, ignores names inside string literals.
 - **Python taint tracking now follows calls one level deep within a file** (#1, #8; thanks @Rahul-pamula).
   A helper that builds and runs a SQL query or shell command from a parameter is summarized once, and a call
   that passes untrusted data into it is reported with a source, call-site and sink trace. Deeper call chains,

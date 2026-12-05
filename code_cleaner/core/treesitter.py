@@ -10,7 +10,7 @@ the fallback, exactly like esprima (JavaScript) and javalang (Java).
 
 Grammar packages (one per language, wheels bundle the compiled grammar, no network needed):
     tree-sitter-c-sharp, tree-sitter-cpp, tree-sitter-go, tree-sitter-ruby,
-    tree-sitter-rust, tree-sitter-sql, tree-sitter-javascript, tree-sitter-typescript
+    tree-sitter-rust, tree-sitter-sql, tree-sitter-javascript, tree-sitter-typescript, tree-sitter-java
 """
 
 import importlib
@@ -33,6 +33,7 @@ GRAMMAR_MODULES = {
     'javascript': 'tree_sitter_javascript',
     'typescript': 'tree_sitter_typescript:language_typescript',
     'tsx': 'tree_sitter_typescript:language_tsx',
+    'java': 'tree_sitter_java',
 }
 
 _languages: Dict[str, object] = {}

@@ -96,7 +96,8 @@ agent tool-server ([`examples/demo/`](examples/demo/)).
   source→sink trace. See [docs/taint-tracking.md](docs/taint-tracking.md).
 - **AI-mistake checks**: hallucinated imports and APIs, placeholders and stubs, TODOs, hardcoded secrets
   and tokens, unused functions, unreachable code, leftover debug output.
-- **tree-sitter** (optional) for C#, C++, Go, Ruby, Rust, SQL and TypeScript, with pattern-based analyzers as fallback.
+- **tree-sitter** (optional) for C#, C++, Go, Ruby, Rust, SQL and TypeScript, with pattern-based analyzers as
+  fallback; JavaScript and Java use it for taint tracking.
 - **AI fix loop**: `code-cleaner fix` sends findings to any OpenAI-compatible LLM (or an offline mock),
   re-analyzes the answer and repeats until a score threshold is met. See [docs/fix-loop.md](docs/fix-loop.md).
 - **Output**: text, JSON and SARIF 2.1.0 (validated against the OASIS schema). Exit codes for CI gates.
@@ -130,7 +131,7 @@ pip install -e ".[all]"        # editable install for development
 code-cleaner version           # shows which optional components were found
 ```
 
-Extras: `[treesitter]` tree-sitter + 8 grammar packages · `[js]` esprima · `[java]` javalang ·
+Extras: `[treesitter]` tree-sitter + 9 grammar packages · `[js]` esprima · `[java]` javalang ·
 `[llm]` (no dependencies; the LLM client uses the standard library) · `[toml]` tomli on Python 3.10, to
 read `[tool.code-cleaner]` from pyproject.toml (3.11+ needs nothing) · `[all]` everything.
 `code-cleaner version` lists any installed grammar it cannot use.
@@ -377,7 +378,7 @@ everywhere.
 | Python | `.py` `.pyw` | stdlib `ast` (always) | - | `ast` engine, per function |
 | JavaScript | `.js` `.jsx` `.mjs` `.cjs` | esprima (`[js]`, ES2017 syntax) | pattern-based | tree-sitter engine (`[treesitter]`) or line-based |
 | TypeScript | `.ts` `.tsx` `.mts` `.cts` | tree-sitter (`[treesitter]`; `tsx` grammar for `.tsx`) | pattern-based | tree-sitter engine or line-based |
-| Java | `.java` | javalang (`[java]`) | pattern-based | - |
+| Java | `.java` | javalang (`[java]`) | pattern-based | tree-sitter engine (`[treesitter]`) or line-based |
 | C# | `.cs` | tree-sitter (`[treesitter]`) | pattern-based | tree-sitter engine or line-based |
 | C++ (and C) | `.cpp` `.cc` `.cxx` `.c` `.h` `.hpp` `.hh` `.hxx` | tree-sitter | pattern-based | tree-sitter engine or line-based |
 | Go | `.go` | tree-sitter | pattern-based | tree-sitter engine or line-based |
@@ -438,7 +439,7 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 - Static, per-file analysis. Python taint tracking follows calls one level deep within the same file
   (using function summaries); deeper call chains, cross-file calls, and taint tracking for other
   languages stay inside one function of one file.
-- No taint tracking for Java, HTML or SQL. Without tree-sitter, taint for JS/C#/C++/Go/Ruby/Rust is
+- No taint tracking for HTML or SQL. Without tree-sitter, taint for JS/TS/Java/C#/C++/Go/Ruby/Rust is
   line-based and can miss flows that span several statements in unusual ways.
 - The pattern-based analyzers (used when a parser is missing) can miss problems hidden by macros,
   templates, heredocs or unusual formatting, and rarely report a false positive.
@@ -462,7 +463,6 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 
 Ideas and known gaps, roughly in priority order. None of these exist yet; help is welcome on all of them.
 
-- **Taint tracking for Java.** [#6](https://github.com/ZodiacDog/Code-Cleaner/issues/6)
 - **A PyPI release**, so `pip install` works without the GitHub URL.
 
 Have another idea? Start a thread in [Discussions](https://github.com/ZodiacDog/Code-Cleaner/discussions).

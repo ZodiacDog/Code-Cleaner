@@ -67,17 +67,17 @@ of a security finding on the same line; context such as literal-only arguments c
 | `scrawl-vote-form` | HIGH | syntax | SCRAWL | Does not compile: a consensus.vote form that does not compile | `code_cleaner/languages/scrawl_analyzer.py (SYNTAX_RULES)` |
 | `scrawl-vote-operand-order` | HIGH | logic | SCRAWL | Legacy ROSETTA v1.1 vote form: it compiles to (proposal, vote, evidence), but the VM reads (proposal, agent, vote) | `code_cleaner/languages/scrawl_analyzer.py:191` |
 | `scrawl-weak-quorum` | MEDIUM | security | SCRAWL | Quorum threshold of 0 or less lets a single approval commit | `code_cleaner/languages/scrawl_analyzer.py:365` |
-| `taint-code-injection` | CRITICAL | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: code injection (CWE-95). Fix: Never evaluate untrusted input; parse it instead | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-command-injection` | CRITICAL | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: command injection (CWE-78). Fix: Pass an argument list without a shell and validate input | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-deserialization` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: deserialization (CWE-502). Fix: Never deserialize untrusted data with this API | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-dynamic-dispatch` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: dynamic dispatch (CWE-470). Fix: Map input to an allow-list of methods/classes | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-format-string` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: format string (CWE-134). Fix: Use a constant format string, e.g. printf("%s", value) | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-open-redirect` | MEDIUM | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: open redirect (CWE-601). Fix: Only redirect to relative paths or allow-listed hosts | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-path-traversal` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: path traversal (CWE-22). Fix: Normalise the path and check it stays inside an allowed folder | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-sql-injection` | CRITICAL | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: sql injection (CWE-89). Fix: Use parameterized queries / bind variables | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-ssrf` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: server-side request forgery (CWE-918). Fix: Validate the URL against an allow-list of hosts | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-template-injection` | CRITICAL | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: template injection (CWE-1336). Fix: Render a fixed template and pass data as context | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
-| `taint-xss` | HIGH | security | Python, JS, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: cross-site scripting (CWE-79). Fix: Escape/encode output or use textContent | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-code-injection` | CRITICAL | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: code injection (CWE-95). Fix: Never evaluate untrusted input; parse it instead | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-command-injection` | CRITICAL | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: command injection (CWE-78). Fix: Pass an argument list without a shell and validate input | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-deserialization` | HIGH | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: deserialization (CWE-502). Fix: Never deserialize untrusted data with this API | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-dynamic-dispatch` | HIGH | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: dynamic dispatch (CWE-470). Fix: Map input to an allow-list of methods/classes | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-format-string` | HIGH | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: format string (CWE-134). Fix: Use a constant format string, e.g. printf("%s", value) | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-open-redirect` | MEDIUM | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: open redirect (CWE-601). Fix: Only redirect to relative paths or allow-listed hosts | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-path-traversal` | HIGH | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: path traversal (CWE-22). Fix: Normalise the path and check it stays inside an allowed folder | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-sql-injection` | CRITICAL | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: sql injection (CWE-89). Fix: Use parameterized queries / bind variables | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-ssrf` | HIGH | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: server-side request forgery (CWE-918). Fix: Validate the URL against an allow-list of hosts | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-template-injection` | CRITICAL | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: template injection (CWE-1336). Fix: Render a fixed template and pass data as context | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
+| `taint-xss` | HIGH | security | Python, JS, TS, Java, C#, C++, Go, Ruby, Rust | Untrusted input reaches a dangerous sink: cross-site scripting (CWE-79). Fix: Escape/encode output or use textContent | `code_cleaner/core/ts_engine.py (TAINT_KINDS)` |
 | `ts-parse-warning` | LOW | syntax | tree-sitter langs | Parser could not understand the code here ({desc}) - possible syntax error or unsupported macro/dialect | `code_cleaner/core/ts_rules.py:49` |
 | `ts-syntax-error` | HIGH | syntax | tree-sitter langs | Syntax error: {desc} (tree-sitter) | `code_cleaner/core/ts_rules.py:43` |
 | `typescript-ts-ignore` | LOW | logic | TypeScript | TypeScript errors suppressed with @ts-{m.group(1)} | `code_cleaner/languages/typescript_analyzer.py:51` |
@@ -109,9 +109,9 @@ of a security finding on the same line; context such as literal-only arguments c
 | `html-meta-description` | INFO | logic | HTML | Missing meta description (SEO) | `code_cleaner/languages/html_analyzer.py:101` |
 | `html-semantic` | INFO | architecture | HTML | Lack of semantic HTML5 structure | `code_cleaner/languages/html_analyzer.py:191` |
 | `html-stylesheets` | INFO | performance | HTML | Multiple stylesheets ({len(sheets)}) - consider bundling | `code_cleaner/languages/html_analyzer.py:123` |
-| `java-arraylist-capacity` | INFO | performance | Java | ArrayList without initial capacity | `code_cleaner/languages/java_analyzer.py:127` |
-| `java-import-order` | INFO | syntax | Java | Imports should be at the top of file | `code_cleaner/languages/java_analyzer.py:71` |
-| `java-yoda` | INFO | logic | Java | Consider 'null == variable' (Yoda condition) | `code_cleaner/languages/java_analyzer.py:99` |
+| `java-arraylist-capacity` | INFO | performance | Java | ArrayList without initial capacity | `code_cleaner/languages/java_analyzer.py:129` |
+| `java-import-order` | INFO | syntax | Java | Imports should be at the top of file | `code_cleaner/languages/java_analyzer.py:73` |
+| `java-yoda` | INFO | logic | Java | Consider 'null == variable' (Yoda condition) | `code_cleaner/languages/java_analyzer.py:101` |
 | `js-semicolon` | INFO | syntax | JavaScript, TypeScript | Missing semicolon | `code_cleaner/languages/javascript_analyzer.py:86` |
 | `py-assert` | INFO | security | Python | Assert in production code (removed with -O) | `code_cleaner/languages/python_analyzer.py:323` |
 | `py-line-length` | INFO | syntax | Python | Line exceeds 120 characters | `code_cleaner/languages/python_analyzer.py:117` |
@@ -217,8 +217,8 @@ of a security finding on the same line; context such as literal-only arguments c
 | `logic/panic-should-be-avoided-in-library-code` | LOW | logic | Go | panic() should be avoided in library code | `code_cleaner/languages/go_analyzer.py:112` |
 | `logic/rescue-exception-catches-system-exits-and-interrupts` | HIGH | logic | Ruby | rescue Exception catches system exits and interrupts | `code_cleaner/languages/ruby_analyzer.py:94` |
 | `logic/rescue-without-exception-class-is-too-broad` | LOW | logic | Ruby | rescue without exception class is too broad | `code_cleaner/languages/ruby_analyzer.py:90` |
-| `logic/string-compared-with-use-equals` | MEDIUM | logic | Java | String compared with ==/!= - use .equals() | `code_cleaner/languages/java_analyzer.py:103` |
-| `logic/system-out-err-printing-use-a-logging-framework` | LOW | logic | Java | System.out/err printing - use a logging framework | `code_cleaner/languages/java_analyzer.py:95` |
+| `logic/string-compared-with-use-equals` | MEDIUM | logic | Java | String compared with ==/!= - use .equals() | `code_cleaner/languages/java_analyzer.py:105` |
+| `logic/system-out-err-printing-use-a-logging-framework` | LOW | logic | Java | System.out/err printing - use a logging framework | `code_cleaner/languages/java_analyzer.py:97` |
 | `logic/unimplemented-todo-should-be-replaced-before-release` | MEDIUM | logic | Rust | unimplemented!/todo! should be replaced before release | `code_cleaner/languages/rust_analyzer.py:114` |
 | `logic/unreachable-code-after-*-statement` | HIGH | logic | Python | Unreachable code after {kind} statement | `code_cleaner/languages/python_analyzer.py:158` |
 | `logic/use-is-null-is-not-null-instead-of-null` | HIGH | logic | SQL, tree-sitter langs | Use IS NULL / IS NOT NULL instead of = NULL | `code_cleaner/core/ts_rules.py:257 (+1)` |
@@ -231,7 +231,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `performance/function-*-on-a-column-in-where-prevents-index-usage` | MEDIUM | performance | SQL | Function {fm.group(1)}() on a column in WHERE prevents index usage | `code_cleaner/languages/sql_analyzer.py:189` |
 | `performance/like-with-leading-prevents-index-usage` | MEDIUM | performance | SQL | LIKE with leading % prevents index usage | `code_cleaner/languages/sql_analyzer.py:199` |
 | `performance/pass-by-value-of-consider-const-reference` | LOW | performance | C++ | Pass by value of '{p}' - consider const reference | `code_cleaner/languages/cpp_analyzer.py:97` |
-| `performance/pattern-compilation-in-loop` | MEDIUM | performance | Java | Pattern compilation in loop | `code_cleaner/languages/java_analyzer.py:123` |
+| `performance/pattern-compilation-in-loop` | MEDIUM | performance | Java | Pattern compilation in loop | `code_cleaner/languages/java_analyzer.py:125` |
 | `performance/potential-cartesian-join-comma-joined-tables-without-where` | HIGH | performance | SQL, tree-sitter langs | Potential cartesian join - comma-joined tables without WHERE | `code_cleaner/core/ts_rules.py:247 (+1)` |
 | `performance/redundant-to-string-calls` | LOW | performance | Rust | Redundant to_string() calls | `code_cleaner/languages/rust_analyzer.py:134` |
 | `performance/redundant-type-conversion` | LOW | performance | Go | Redundant type conversion | `code_cleaner/languages/go_analyzer.py:151` |
@@ -248,7 +248,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/buffer-overflow-risk` | HIGH | security | C++ | Buffer overflow risk: strcpy() - use strncpy/strlcpy or std::string · Buffer overflow risk: strcat() - use strncat/strlcat or std::string | `code_cleaner/languages/cpp_analyzer.py:26 (+1)` |
 | `security/command-execution-detected` | CRITICAL / HIGH / MEDIUM | security | Go | Command execution detected | `code_cleaner/languages/go_analyzer.py:171` |
 | `security/command-execution-validate-inputs` | HIGH / MEDIUM | security | Rust | Command execution - validate inputs | `code_cleaner/languages/rust_analyzer.py:175` |
-| `security/command-execution-via-*` | CRITICAL / HIGH / MEDIUM | security | Java | Command execution via {name} | `code_cleaner/languages/java_analyzer.py:153` |
+| `security/command-execution-via-*` | CRITICAL / HIGH / MEDIUM | security | Java | Command execution via {name} | `code_cleaner/languages/java_analyzer.py:155` |
 | `security/command-execution-with-*` | CRITICAL / MEDIUM | security | Ruby | Command execution with {call} | `code_cleaner/languages/ruby_analyzer.py:178` |
 | `security/command-execution-with-*-injection-risk` | CRITICAL / MEDIUM | security | Ruby | Command execution with {call} - injection risk | `code_cleaner/languages/ruby_analyzer.py:178` |
 | `security/command-injection-risk` | CRITICAL / HIGH / MEDIUM | security | C#, C++, Go, Java | Command injection risk ({m.group(1)} with non-literal arguments) · Command injection risk (Process.Start with non-literal arguments) · Command injection risk (+1 variants) | `code_cleaner/languages/cpp_analyzer.py:136 (+3)` |
@@ -302,7 +302,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/sql-injection-risk-query-built-with-concatenation-sprintf` | CRITICAL / HIGH | security | Go | SQL injection risk - query built with concatenation/Sprintf | `code_cleaner/languages/go_analyzer.py:188` |
 | `security/sql-injection-risk-query-built-with-format` | CRITICAL / HIGH | security | Rust | SQL injection risk - query built with format! | `code_cleaner/languages/rust_analyzer.py:192` |
 | `security/sql-injection-risk-use-parameters` | CRITICAL / HIGH | security | C#, tree-sitter langs | SQL injection risk - use parameters | `code_cleaner/core/ts_rules.py:199 (+1)` |
-| `security/sql-injection-risk-use-preparedstatement-with-parameters` | CRITICAL / HIGH | security | Java | SQL injection risk - use PreparedStatement with parameters | `code_cleaner/languages/java_analyzer.py:162` |
+| `security/sql-injection-risk-use-preparedstatement-with-parameters` | CRITICAL / HIGH | security | Java | SQL injection risk - use PreparedStatement with parameters | `code_cleaner/languages/java_analyzer.py:164` |
 | `security/string-passed-to-*-is-evaluated-as-code` | MEDIUM | security | JavaScript, TypeScript | String passed to {STRING_TIMER.search(line).group(1)}() is evaluated as code | `code_cleaner/languages/javascript_analyzer.py:175` |
 | `security/system-random-is-not-cryptographically-secure-use-randomnumb` | LOW | security | C# | System.Random is not cryptographically secure - use RandomNumberGenerator for security | `code_cleaner/languages/csharp_analyzer.py:28` |
 | `security/target-without-rel` | LOW | security | HTML | target='_blank' without rel='noopener' (security risk) | `code_cleaner/languages/html_analyzer.py:152` |
@@ -316,7 +316,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/unsafe-json-deserialization` | HIGH | security | C# | Unsafe JSON deserialization (TypeNameHandling) | `code_cleaner/languages/csharp_analyzer.py:26` |
 | `security/unsafe-package-used-breaks-type-safety` | MEDIUM | security | Go | unsafe package used - breaks type safety | `code_cleaner/languages/go_analyzer.py:198` |
 | `security/unsafe-yaml-loading` | HIGH | security | Python | Unsafe YAML loading | `code_cleaner/languages/python_analyzer.py:309` |
-| `security/weak-hash-algorithm` | MEDIUM | security | Java | Weak hash algorithm (MD5/SHA-1) | `code_cleaner/languages/java_analyzer.py:147` |
+| `security/weak-hash-algorithm` | MEDIUM | security | Java | Weak hash algorithm (MD5/SHA-1) | `code_cleaner/languages/java_analyzer.py:149` |
 | `security/xss-risk` | HIGH | security | C# | XSS risk (InnerHtml assignment) | `code_cleaner/languages/csharp_analyzer.py:30` |
 | `security/xss-risk-with-allowhtml` | MEDIUM | security | C# | XSS risk with AllowHtml | `code_cleaner/languages/csharp_analyzer.py:32` |
 | `security/xss-risk-with-innerhtml` | HIGH | security | JavaScript, TypeScript | XSS risk with innerHTML | `code_cleaner/languages/javascript_analyzer.py:25` |
@@ -330,7 +330,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `syntax/esprima-could-not-parse-this-file` | CRITICAL / LOW | syntax | JavaScript, TypeScript | esprima could not parse this file (it supports up to ES2017): {tree['parse_error']} | `code_cleaner/languages/javascript_analyzer.py:66` |
 | `syntax/exported-*-should-have-comment` | LOW | syntax | Go | Exported {m.group(1)} '{m.group(2)}' should have comment | `code_cleaner/languages/go_analyzer.py:69` |
 | `syntax/header-file-missing-include-guard-or-pragma-once` | MEDIUM | syntax | C++ | Header file missing include guard or #pragma once | `code_cleaner/languages/cpp_analyzer.py:59` |
-| `syntax/javalang-could-not-parse-this-file` | CRITICAL / LOW | syntax | Java | javalang could not parse this file (snippet or syntax newer than Java 8): {tree['parse_error']} | `code_cleaner/languages/java_analyzer.py:51` |
+| `syntax/javalang-could-not-parse-this-file` | CRITICAL / LOW | syntax | Java | javalang could not parse this file (snippet or syntax newer than Java 8): {tree['parse_error']} | `code_cleaner/languages/java_analyzer.py:53` |
 | `syntax/missing-curly-braces-after-control-statement` | LOW | syntax | C-family | Missing curly braces after control statement | `code_cleaner/core/cfamily.py:153` |
 | `syntax/missing-doctype-declaration` | LOW | syntax | HTML | Missing DOCTYPE declaration | `code_cleaner/languages/html_analyzer.py:40` |
 | `syntax/missing-root-element` | LOW | syntax | HTML | Missing <html> root element | `code_cleaner/languages/html_analyzer.py:45` |
@@ -340,7 +340,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `syntax/reserved-word-used-as-column-name` | MEDIUM | syntax | SQL | Reserved word '{first.group(1)}' used as column name | `code_cleaner/languages/sql_analyzer.py:100` |
 | `syntax/reserved-word-used-as-identifier` | MEDIUM | syntax | SQL | Reserved word '{m.group(1)}' used as identifier | `code_cleaner/languages/sql_analyzer.py:83` |
 | `syntax/struct-name-should-be-pascalcase` | LOW | syntax | Rust | Struct name should be PascalCase | `code_cleaner/languages/rust_analyzer.py:80` |
-| `syntax/syntax-error` | CRITICAL / HIGH / LOW | syntax | Java, JavaScript, TypeScript, Python | Syntax error: {tree['parse_error']} · Syntax error: {tree['error']} | `code_cleaner/languages/java_analyzer.py:51 (+2)` |
+| `syntax/syntax-error` | CRITICAL / HIGH / LOW | syntax | Java, JavaScript, TypeScript, Python | Syntax error: {tree['parse_error']} · Syntax error: {tree['error']} | `code_cleaner/languages/java_analyzer.py:53 (+2)` |
 | `syntax/unbalanced-braces` | HIGH | syntax | Rust | Unbalanced braces (likely syntax error) | `code_cleaner/languages/rust_analyzer.py:47` |
 | `syntax/unbalanced-braces-brackets-parentheses` | HIGH | syntax | C#, C++, Java, JavaScript, TypeScript | Unbalanced braces/brackets/parentheses (likely syntax error) | `code_cleaner/languages/cpp_analyzer.py:51 (+3)` |
 | `syntax/unbalanced-braces-parentheses` | HIGH | syntax | Go | Unbalanced braces/parentheses (likely syntax error) | `code_cleaner/languages/go_analyzer.py:48` |

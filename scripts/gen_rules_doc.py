@@ -202,7 +202,7 @@ def explicit_tables(rules):
         rules[f"taint-{kind}"].append({
             'sev': {sev.name}, 'cat': 'SECURITY',
             'msg': f"Untrusted input reaches a dangerous sink: {ts_engine.KIND_TITLES[kind]} ({cwe}). Fix: {advice}",
-            'lang': 'Python, JS, C#, C++, Go, Ruby, Rust', 'src': 'code_cleaner/core/ts_engine.py (TAINT_KINDS)',
+            'lang': 'Python, JS, TS, Java, C#, C++, Go, Ruby, Rust', 'src': 'code_cleaner/core/ts_engine.py (TAINT_KINDS)',
             'kind': 'taint'})
 
 

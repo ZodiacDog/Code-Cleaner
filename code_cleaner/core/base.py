@@ -327,7 +327,7 @@ class LanguageAnalyzer(ABC):
             raise TypeError(f"code must be str, not {type(code).__name__}")
         self._file_path = file_path or ""
         tree = self.parser.parse(code)
-        # v1.2: optional tree-sitter parse (C#, C++, Go, Ruby, Rust, SQL, TypeScript; JavaScript for taint)
+        # v1.2: optional tree-sitter parse (C#, C++, Go, Ruby, Rust, SQL, TypeScript; JavaScript and Java for taint)
         ts_tree = None
         grammar = self.tree_sitter_grammar(code, self._file_path)
         if grammar and self.config.use_tree_sitter():

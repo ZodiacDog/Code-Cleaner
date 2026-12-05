@@ -18,7 +18,7 @@ from .base import Issue, IssueSeverity, IssueCategory, Language, SEVERITY_ORDER
 
 TS_LANGS = {Language.CSHARP: 'csharp', Language.CPP: 'cpp', Language.GO: 'go', Language.RUBY: 'ruby',
             Language.RUST: 'rust', Language.SQL: 'sql', Language.JAVASCRIPT: 'javascript',
-            Language.TYPESCRIPT: 'typescript'}
+            Language.TYPESCRIPT: 'typescript', Language.JAVA: 'java'}
 
 
 _local = threading.local()
@@ -47,7 +47,7 @@ def _tree_sitter_rules(lang: Language, ts_name: str, ts_tree, code: str, taint: 
     from . import ts_rules
     if lang == Language.SQL:
         return ts_rules.refine_sql(ts_tree, issues)
-    if lang in (Language.JAVASCRIPT, Language.TYPESCRIPT):
+    if lang in (Language.JAVASCRIPT, Language.TYPESCRIPT, Language.JAVA):   # JS, Java: rules stay on esprima/javalang
         if lang == Language.TYPESCRIPT:     # no esprima for TypeScript: real syntax errors come from here
             issues = ts_rules.refine_syntax(ts_name, ts_tree, issues)
         if taint:
