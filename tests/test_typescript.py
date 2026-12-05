@@ -233,6 +233,26 @@ class TestTreeSitter(Shared, unittest.TestCase):
         self.assertIn((5, 'taint-xss'), rules(r))
 
 
+class TestInlineSuppression(unittest.TestCase):
+    """`// code-cleaner: ignore[...]` (#2) works in TypeScript on both paths."""
+
+    CODE = ('const a = eval(input);  // code-cleaner: ignore[security/dangerous-use-of-eval]\n'
+            'const b = eval(input);\n')
+
+    def check(self, cc):
+        r = cc.analyze(self.CODE, TS)
+        evals = [i.line for i in r.issues if i.effective_rule_id == 'security/dangerous-use-of-eval']
+        self.assertEqual(evals, [2])
+        self.assertEqual(r.metrics.get('suppressed'), 1)
+
+    def test_fallback(self):
+        self.check(FB)
+
+    @unittest.skipUnless(ts_ok(), 'tree-sitter-typescript not installed')
+    def test_tree_sitter(self):
+        self.check(CodeCleaner())
+
+
 class TestModuleAliases(unittest.TestCase):
     """tsconfig.json / jsconfig.json `paths` and `baseUrl` entries are project modules, not packages."""
 

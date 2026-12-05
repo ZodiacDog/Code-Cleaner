@@ -23,7 +23,9 @@ standard library: no third-party dependencies, no account, no server, works offl
 
 > Code Cleaner was developed and created by ML Innovations Research Lab with the intention of eliminating the woes associated with garbage code.
 
-![Code Cleaner flags 11 issues in a messy file, fails the CI gate with exit code 1, then passes the cleaned file with exit code 0](https://raw.githubusercontent.com/ZodiacDog/Code-Cleaner/main/docs/assets/demo.gif)
+![Code Cleaner flags a hardcoded API key and traces an LLM agent's HTTP tool call through helper functions into subprocess and SQL, then a clean re-scan, then compiles a SCRAWL consensus message to 72 bytes versus 471 bytes of JSON](docs/assets/demo/demo.gif)
+
+A real, reproducible ~30-second terminal recording ([MP4](docs/assets/demo/demo.mp4); sources and VHS tape in [`examples/demo/`](examples/demo/)).
 
 ## Try it in 30 seconds
 
@@ -44,11 +46,11 @@ Code Cleaner is not on PyPI yet; installing from GitHub is the supported way for
 
 [`examples/before_after/messy.py`](examples/before_after/messy.py) is a short file with the kind of
 mistakes that show up in rushed or AI-generated code. This is the real, unedited output
-(Code Cleaner 1.2.1, Python 3.13):
+(Code Cleaner 1.4.0, Python 3.13):
 
 ```
 $ code-cleaner analyze examples/before_after/messy.py --fail-on high
-examples/before_after/messy.py [python] quality 27.7/100, security F (25), 11 issue(s)
+examples/before_after/messy.py [python] quality 14.2/100, security F (0), 13 issue(s)
       4  HIGH     ai-hallucinated-import             Import 'requests_helper_utils' is not in the standard library, not installed, not a local module and not declared in the project's dependencies (possible hallucinated package)
       6  HIGH     security/hardcoded-api-key         Hardcoded API key
       9  LOW      architecture/function-missing-docstring Function 'get_user' missing docstring
@@ -60,7 +62,9 @@ examples/before_after/messy.py [python] quality 27.7/100, security F (25), 11 is
      22  MEDIUM   logic/bare-clause-catches-all-exceptions Bare 'except' clause catches all exceptions
      26  LOW      architecture/function-missing-docstring Function 'handler' missing docstring
      28  LOW      ai-debug-print                     Leftover debug print
-code-cleaner: gate failed: examples/before_after/messy.py: 4 finding(s) at or above high
+     30  CRITICAL taint-sql-injection                Tainted data reaches conn.execute() in get_user() (sql injection): from input() on line 27
+     31  CRITICAL taint-command-injection            Tainted data reaches os.system() in backup() (command injection): from input() on line 31
+code-cleaner: gate failed: examples/before_after/messy.py: 6 finding(s) at or above high
 $ echo $?
 1
 ```
@@ -76,10 +80,12 @@ $ echo $?
 0
 ```
 
-Honest note: the string-built SQL query in `messy.py` is **not** reported, because the user input
-reaches it through a function call and taint tracking currently stays inside one function (see
-[Limitations](#limitations) and the [roadmap](#roadmap)). The same query with the `input()` in the same
-function is reported as CRITICAL `taint-sql-injection`.
+Python taint tracking follows calls one level deep in the same file, so the string-built SQL
+query in `messy.py` is reported as CRITICAL `taint-sql-injection`, and the `os.system` call as
+`taint-command-injection`, each with a source → call site → sink trace (shipped in [#8](https://github.com/ZodiacDog/Code-Cleaner/pull/8)).
+Deeper call chains and cross-file flows are still out of reach (see [Limitations](#limitations)).
+The recording at the top of this README walks through the same kind of trace on a small
+agent tool-server ([`examples/demo/`](examples/demo/)).
 
 ## Features
 
@@ -125,7 +131,8 @@ code-cleaner version           # shows which optional components were found
 ```
 
 Extras: `[treesitter]` tree-sitter + 8 grammar packages · `[js]` esprima · `[java]` javalang ·
-`[llm]` (no dependencies; the LLM client uses the standard library) · `[all]` everything.
+`[llm]` (no dependencies; the LLM client uses the standard library) · `[toml]` tomli on Python 3.10, to
+read `[tool.code-cleaner]` from pyproject.toml (3.11+ needs nothing) · `[all]` everything.
 `code-cleaner version` lists any installed grammar it cannot use.
 
 Without installing: run `python -m code_cleaner ...` from the repository root.
@@ -299,12 +306,69 @@ CodeCleaner(config={
     'disabled_rules': ['ai-todo-comment', 'taint-ssrf'],   # any rule id from docs/rules.md
     'known_modules': ['my_internal_pkg'],                  # never reported as hallucinated
     'project_root': '.',        # where requirements.txt / pyproject.toml / package.json live
+    'inline_suppressions': True,  # honour `code-cleaner: ignore[rule-id]` comments (see below)
 })
 ```
 
 The CLI has the same switches: `--no-tree-sitter`, `--no-taint`, `--no-ai-checks`, `--style-rules`,
-`--enable-rule ID`, `--disable-rule ID`, `--project-root DIR`, `--language LANG`. `analyze` skips
-`.git`, `node_modules`, virtualenvs, `__pycache__`, `build`, `dist` and `target`.
+`--enable-rule ID`, `--disable-rule ID`, `--project-root DIR`, `--language LANG`, `--known-module NAME`,
+`--no-inline-suppressions`. `analyze` skips `.git`, `node_modules`, virtualenvs, `__pycache__`, `build`,
+`dist` and `target`.
+
+### pyproject.toml
+
+The CLI (`analyze` and `fix`) reads default options from a `[tool.code-cleaner]` table, so CI,
+pre-commit and local runs share one setting:
+
+```toml
+[tool.code-cleaner]
+exclude = ["tests/*", "vendor/*"]
+disable-rule = ["ai-todo-comment"]
+fail-on = "high"
+min-score = 80
+```
+
+| Key | Value | Same as |
+|---|---|---|
+| `exclude` | list of globs | `--exclude` |
+| `disable-rule` | list of rule ids | `--disable-rule` |
+| `enable-rule` | list of style rule ids | `--enable-rule` |
+| `known-modules` | list of module names | `--known-module` |
+| `fail-on` | `critical` `high` `medium` `low` `info` `none` | `--fail-on` |
+| `min-score` | number 0-100 | `--min-score` |
+| `style-rules` | `true` / `false` | `--style-rules` |
+| `taint`, `ai-checks`, `tree-sitter`, `inline-suppressions` | `true` / `false` (`false` = `--no-taint`, ...) | `--no-taint`, `--no-ai-checks`, `--no-tree-sitter`, `--no-inline-suppressions` |
+
+Keys may use `-` or `_`. The file is `pyproject.toml` in `--project-root` when that is given, otherwise
+the nearest `pyproject.toml` from the current folder upwards. **Command-line flags win:** `--fail-on`,
+`--min-score` and `--enable-rule` replace the file's value, and `--exclude`, `--disable-rule` and
+`--known-module` are added to the file's lists. An on/off option set in the file can only be turned off
+again by editing the file or with `--no-config`, which ignores the table. An invalid value stops with
+exit code 2 and names the key; an unknown key is ignored with a note.
+
+The table is read with the standard library's `tomllib` (Python 3.11+). On Python 3.10, install
+`code-cleaner[toml]` (it adds `tomli`); without it the table is skipped with a note on stderr and only
+command-line options apply. The core still has no required dependencies.
+
+### Inline suppressions
+
+To accept one finding on one line, add a comment on that line with its rule id (the id `analyze`
+prints, JSON `rule_id`, SARIF `ruleId`; all ids are listed in [docs/rules.md](docs/rules.md)):
+
+```python
+result = eval(expr)  # code-cleaner: ignore[security/dangerous-use-of-eval]
+token = load()       # code-cleaner: ignore[ai-secret-token, taint-*]   (several ids; * wildcards)
+debug(value)         # code-cleaner: ignore                             (every finding on this line)
+```
+
+Use the language's own comment marker: `#` in Python, Ruby and SCRAWL; `//` or `/* ... */` in
+JavaScript, TypeScript, Java, C#, C/C++, Go and Rust; `--` or `/* ... */` in SQL; `<!-- ... -->` in
+HTML. A comment with a different rule id suppresses nothing, and only the line that carries the comment
+is affected (for a finding on a multi-line statement, put it on the line the finding is reported on).
+Suppressed findings do not count towards the score or the CI gate; the number dropped is in
+`metrics['suppressed']`. `--no-inline-suppressions` (or `'inline_suppressions': False`) ignores the
+comments and reports everything, for example for an audit. `--disable-rule ID` still turns a rule off
+everywhere.
 
 ## Supported languages
 
@@ -398,11 +462,6 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 
 Ideas and known gaps, roughly in priority order. None of these exist yet; help is welcome on all of them.
 
-- **Cross-function taint tracking** for Python, so input passed into a helper function still reaches
-  the SQL, shell and `eval` sinks inside it (the gap shown in the before/after demo above). [#1](https://github.com/ZodiacDog/Code-Cleaner/issues/1)
-- **Inline suppressions** such as `# code-cleaner: ignore[rule-id]` for a single line. [#2](https://github.com/ZodiacDog/Code-Cleaner/issues/2)
-- **Project configuration** read from `[tool.code-cleaner]` in `pyproject.toml`, so teams don't repeat
-  CLI flags. [#3](https://github.com/ZodiacDog/Code-Cleaner/issues/3)
 - **Taint tracking for Java.** [#6](https://github.com/ZodiacDog/Code-Cleaner/issues/6)
 - **A PyPI release**, so `pip install` works without the GitHub URL.
 
@@ -427,6 +486,7 @@ people find it.
 | | |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | How the analysis pipeline works |
+| [examples/demo/](examples/demo/) | 30-second terminal demo: tape, sources, and how to regenerate the GIF/MP4 |
 | [docs/rules.md](docs/rules.md) | Every rule id with severity and description (generated from the code) |
 | [docs/scoring.md](docs/scoring.md) | Quality score and security grade |
 | [docs/taint-tracking.md](docs/taint-tracking.md) | Sources, sinks, sanitizers, severities |
