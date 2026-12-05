@@ -1,0 +1,7 @@
+consensus.propose(proposal_1, data=R0, agents=[agent_0, agent_1, agent_2])
+consensus.quorum(proposal_1, threshold=0.5)
+consensus.vote(proposal=1, agent=0, vote=APPROVE)
+consensus.vote(proposal=1, agent=1, vote=APPROVE)
+consensus.vote(proposal=1, agent=2, vote=APPROVE)
+R1 = consensus.commit(proposal_1)
+halt

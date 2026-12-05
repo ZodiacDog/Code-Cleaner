@@ -23,7 +23,9 @@ standard library: no third-party dependencies, no account, no server, works offl
 
 > Code Cleaner was developed and created by ML Innovations Research Lab with the intention of eliminating the woes associated with garbage code.
 
-![Code Cleaner flags 11 issues in a messy file, fails the CI gate with exit code 1, then passes the cleaned file with exit code 0](https://raw.githubusercontent.com/ZodiacDog/Code-Cleaner/main/docs/assets/demo.gif)
+![Code Cleaner flags a hardcoded API key and traces an LLM agent's HTTP tool call through helper functions into subprocess and SQL, then a clean re-scan, then compiles a SCRAWL consensus message to 72 bytes versus 471 bytes of JSON](docs/assets/demo/demo.gif)
+
+A real, reproducible ~30-second terminal recording ([MP4](docs/assets/demo/demo.mp4); sources and VHS tape in [`examples/demo/`](examples/demo/)).
 
 ## Try it in 30 seconds
 
@@ -44,11 +46,11 @@ Code Cleaner is not on PyPI yet; installing from GitHub is the supported way for
 
 [`examples/before_after/messy.py`](examples/before_after/messy.py) is a short file with the kind of
 mistakes that show up in rushed or AI-generated code. This is the real, unedited output
-(Code Cleaner 1.2.1, Python 3.13):
+(Code Cleaner 1.4.0, Python 3.13):
 
 ```
 $ code-cleaner analyze examples/before_after/messy.py --fail-on high
-examples/before_after/messy.py [python] quality 27.7/100, security F (25), 11 issue(s)
+examples/before_after/messy.py [python] quality 14.2/100, security F (0), 13 issue(s)
       4  HIGH     ai-hallucinated-import             Import 'requests_helper_utils' is not in the standard library, not installed, not a local module and not declared in the project's dependencies (possible hallucinated package)
       6  HIGH     security/hardcoded-api-key         Hardcoded API key
       9  LOW      architecture/function-missing-docstring Function 'get_user' missing docstring
@@ -60,7 +62,9 @@ examples/before_after/messy.py [python] quality 27.7/100, security F (25), 11 is
      22  MEDIUM   logic/bare-clause-catches-all-exceptions Bare 'except' clause catches all exceptions
      26  LOW      architecture/function-missing-docstring Function 'handler' missing docstring
      28  LOW      ai-debug-print                     Leftover debug print
-code-cleaner: gate failed: examples/before_after/messy.py: 4 finding(s) at or above high
+     30  CRITICAL taint-sql-injection                Tainted data reaches conn.execute() in get_user() (sql injection): from input() on line 27
+     31  CRITICAL taint-command-injection            Tainted data reaches os.system() in backup() (command injection): from input() on line 31
+code-cleaner: gate failed: examples/before_after/messy.py: 6 finding(s) at or above high
 $ echo $?
 1
 ```
@@ -76,10 +80,12 @@ $ echo $?
 0
 ```
 
-Honest note: the string-built SQL query in `messy.py` is **not** reported, because the user input
-reaches it through a function call and taint tracking currently stays inside one function (see
-[Limitations](#limitations) and the [roadmap](#roadmap)). The same query with the `input()` in the same
-function is reported as CRITICAL `taint-sql-injection`.
+Python taint tracking follows calls one level deep in the same file, so the string-built SQL
+query in `messy.py` is reported as CRITICAL `taint-sql-injection`, and the `os.system` call as
+`taint-command-injection`, each with a source → call site → sink trace (shipped in [#8](https://github.com/ZodiacDog/Code-Cleaner/pull/8)).
+Deeper call chains and cross-file flows are still out of reach (see [Limitations](#limitations)).
+The recording at the top of this README walks through the same kind of trace on a small
+agent tool-server ([`examples/demo/`](examples/demo/)).
 
 ## Features
 
@@ -449,8 +455,6 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 
 Ideas and known gaps, roughly in priority order. None of these exist yet; help is welcome on all of them.
 
-- **Cross-function taint tracking** for Python, so input passed into a helper function still reaches
-  the SQL, shell and `eval` sinks inside it (the gap shown in the before/after demo above). [#1](https://github.com/ZodiacDog/Code-Cleaner/issues/1)
 - **TypeScript** (`.ts`, `.tsx`) support, probably through the tree-sitter TypeScript grammar. [#4](https://github.com/ZodiacDog/Code-Cleaner/issues/4)
 - **Taint tracking for Java.** [#6](https://github.com/ZodiacDog/Code-Cleaner/issues/6)
 - **A PyPI release**, so `pip install` works without the GitHub URL.
@@ -476,6 +480,7 @@ people find it.
 | | |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | How the analysis pipeline works |
+| [examples/demo/](examples/demo/) | 30-second terminal demo: tape, sources, and how to regenerate the GIF/MP4 |
 | [docs/rules.md](docs/rules.md) | Every rule id with severity and description (generated from the code) |
 | [docs/scoring.md](docs/scoring.md) | Quality score and security grade |
 | [docs/taint-tracking.md](docs/taint-tracking.md) | Sources, sinks, sanitizers, severities |

@@ -16,6 +16,9 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
   `--`, `<!-- -->`). The number of dropped findings is reported as `metrics['suppressed']`;
   `--no-inline-suppressions` / `inline_suppressions: False` (or `inline-suppressions = false` in
   `[tool.code-cleaner]`) turns the comments off.
+- **Docs:** 30-second terminal demo of inter-procedural Python taint (an agent's HTTP tool call
+  through a helper into `subprocess` and SQL), a clean re-scan, and a SCRAWL consensus frame vs
+  the equivalent JSON. GIF and MP4 in `docs/assets/demo/`; VHS tape and sources in `examples/demo/`.
 - **Project defaults from `[tool.code-cleaner]` in `pyproject.toml`** (#3): `exclude`, `disable-rule`,
   `enable-rule`, `known-modules`, `fail-on`, `min-score`, `style-rules`, `taint`, `ai-checks` and
   `tree-sitter`, for `analyze` and `fix`. Command-line flags win (scalars replace, `--exclude` /
