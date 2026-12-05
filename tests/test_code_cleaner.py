@@ -138,6 +138,26 @@ CLEAN = {
         const greet = (name) => `Hello ${name}`;
         module.exports = { sum, greet };
         ''',
+    L.TYPESCRIPT: '''
+        import { Pool } from "pg";
+
+        export interface User {
+          id: number;
+          name: string;
+        }
+
+        /**
+         * Load one user with a parameterized query.
+         */
+        export async function loadUser(pool: Pool, id: number): Promise<User | undefined> {
+          const result = await pool.query<User>("SELECT id, name FROM users WHERE id = $1", [id]);
+          return result.rows[0];
+        }
+
+        /** Sum values. */
+        export const sum = <T extends number>(values: readonly T[]): number =>
+          values.reduce((total: number, v: T) => total + v, 0);
+        ''',
     L.JAVA: '''
         package app;
 
@@ -342,6 +362,15 @@ BAD = {
             document.getElementById("x").innerHTML = userInput;
             db.query("SELECT * FROM t WHERE id = " + userInput);
             if (userInput == 1) { console.log(userInput); }
+        }
+        ''', [("eval", 2, S.CRITICAL), ("innerHTML", 3, S.HIGH), ("SQL injection", 4, S.CRITICAL),
+              ("==", 5, S.MEDIUM)]),
+    L.TYPESCRIPT: ('''
+        function render(userInput: string): void {
+            eval(userInput);
+            document.getElementById("x")!.innerHTML = userInput;
+            db.query("SELECT * FROM t WHERE id = " + userInput);
+            if (userInput == "1") { console.log(userInput); }
         }
         ''', [("eval", 2, S.CRITICAL), ("innerHTML", 3, S.HIGH), ("SQL injection", 4, S.CRITICAL),
               ("==", 5, S.MEDIUM)]),
@@ -652,6 +681,7 @@ STYLE_SAMPLES = {
     L.CPP: ('void f() {\n    for (int i = 0; i < n; i++) { g(); }\n}\n', 'cpp-prefix-increment'),
     L.SQL: ('SELECT a FROM t UNION SELECT a FROM u;\n', 'sql-union-all'),
     L.JAVASCRIPT: ('let x = 1\n', 'js-semicolon'),
+    L.TYPESCRIPT: ('const x: any = 1;\n', 'typescript-explicit-any'),
     L.RUBY: ('def go()\n  1\nend\n', 'rb-def-parens'),
     L.PYTHON: ('assert x\n', 'py-assert'),
     L.GO: ('package main\n\nfunc main() {\n\ttime.Sleep(1)\n}\n', 'go-sleep'),
@@ -713,7 +743,7 @@ class TestAPI(Base):
         for attr in ('line', 'severity', 'message', 'category', 'suggestion', 'cwe_id'):
             self.assertTrue(hasattr(i, attr))
         self.assertIsInstance(i.severity, IssueSeverity)
-        self.assertEqual(len(CC2().get_supported_languages()), 11)      # 10 + SCRAWL
+        self.assertEqual(len(CC2().get_supported_languages()), 12)      # 10 + SCRAWL + TypeScript
 
     def test_language_string_accepted(self):
         self.assertTrue(self.cc.analyze("eval(x)\n", "python").issues)
@@ -722,6 +752,8 @@ class TestAPI(Base):
         self.assertEqual(detect_language("a/b/c.py"), L.PYTHON)
         self.assertEqual(detect_language("x.HPP"), L.CPP)
         self.assertEqual(detect_language("x.mjs"), L.JAVASCRIPT)
+        self.assertEqual(detect_language("x.ts"), L.TYPESCRIPT)
+        self.assertEqual(detect_language("x.TSX"), L.TYPESCRIPT)
         self.assertIsNone(detect_language("README"))
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "t.rb")

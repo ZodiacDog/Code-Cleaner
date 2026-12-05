@@ -3,7 +3,7 @@ Code Cleaner - pattern-based taint fallback (v1.2)
 ML Innovations - M. L. McKnight
 Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 engineering
 
-Used for JavaScript, C#, C++, Go, Ruby and Rust when tree-sitter is NOT installed.
+Used for JavaScript, TypeScript, Java, C#, C++, Go, Ruby and Rust when tree-sitter is NOT installed.
 Line-oriented and approximate: tracks `name = <expr>` assignments inside each function
 (comments removed), marks names whose right-hand side mentions an untrusted source or an
 already tainted name, and reports sink calls whose argument text mentions a tainted name
@@ -85,7 +85,27 @@ CONFIG = {
          (C(r'\b(?:sqlite3_exec|mysql_query|PQexec)\s*\('), 'sql-injection', False),
          (C(r'(?<![\w.:>])(?:fopen|remove|unlink)\s*\('), 'path-traversal', True)],
         C(r'\b(?:atoi|atol|strtol|stoi)\s*\('), None),
+    'java': ('c',
+        [(C(r'\b\w+\.(?:getParameter(?:Values|Map|Names)?|getQueryString)\s*\('), 'HTTP request data', False),
+         (C(r'\b(?:req|request|\w*Request)\.(?:getHeaders?|getCookies|getPathInfo|getRequestUR[IL]|getInputStream|getReader|getParts?)\s*\('),
+          'HTTP request data', False),
+         (C(r'\bSystem\.in\b'), 'System.in', False),
+         (C(r'\bSystem\.(?:getenv|getProperty)\s*\('), 'environment', True)],
+        [(C(r'\.(?:executeQuery|executeUpdate|executeLargeUpdate|execute|addBatch|prepareStatement|prepareCall|createQuery|'
+            r'createNativeQuery|queryForObject|queryForList|queryForMap|batchUpdate)\s*\('), 'sql-injection', False),
+         (C(r'\bRuntime\.getRuntime\s*\(\s*\)\s*\.exec\s*\(|\bnew\s+ProcessBuilder\s*\('), 'command-injection', False),
+         (C(r'\bnew\s+(?:ObjectInputStream|XMLDecoder)\s*\('), 'deserialization', False),
+         (C(r'\bnew\s+(?:File|FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)\s*\(|'
+            r'\b(?:Paths\.get|Path\.of|Files\.\w+)\s*\('), 'path-traversal', True),
+         (C(r'\.getWriter\s*\(\s*\)\s*\.(?:print|println|write)\s*\(|(?<![\w.])out\.(?:print|println|write)\s*\('), 'xss', True),
+         (C(r'\.sendRedirect\s*\('), 'open-redirect', True),
+         (C(r'\bnew\s+URL\s*\('), 'ssrf', True)],
+        C(r'\b(?:Integer|Long|Double|Boolean)\.(?:parse\w+|valueOf)\s*\(|\bUUID\.fromString\s*\(|\b(?:HtmlUtils\.htmlEscape|'
+          r'StringEscapeUtils\.escapeHtml4|Encode\.forHtml\w*|URLEncoder\.encode|FilenameUtils\.getName)\s*\('),
+        C(r'@(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|QueryParam|PathParam|FormParam|HeaderParam)\b'
+          r'(?:\s*\([^)]*\))?\s+(?:final\s+)?[\w.<>\[\]]+\s+(\w+)')),
 }
+CONFIG['typescript'] = CONFIG['javascript']
 OUT_ARG = {
     'cpp': C(r'\b(?:fgets|gets|scanf|fscanf|getline|recv|read)\s*\((?P<args>[^;]*)'),
     'rust': C(r'\.(?:read_line|read_to_string)\s*\(\s*&\s*mut\s+(?P<args>\w+)'),
@@ -94,6 +114,10 @@ OUT_ARG = {
 ASSIGN = C(r'^\s*(?:(?:const|let|var|my|auto|string|String|char\s*\*?|std::string|int|final|val)\s+)?'
            r'(?P<lhs>[\w$@]+(?:\s*,\s*[\w$@]+)*|\{[^}]*\}|\[[^\]]*\]|[\w$@]+(?:\.[\w$]+)+)\s*'
            r'(?::=|\+=|=|<<)(?![=~])\s*(?P<rhs>.+)$')
+# TypeScript: `const x: Type = ...` -> `const x = ...` before the assignment regex (same line count)
+TS_DECL_TYPE = C(r'^(\s*(?:export\s+)?(?:const|let|var)\s+[\w$]+)\s*:\s*[^=;]+?(?==(?![=>]))', re.M)
+# Java: `final List<String> q = ...` -> `q = ...` before the assignment regex (same line count)
+JAVA_DECL_TYPE = C(r'^(\s*)(?:final\s+)?[A-Za-z_][\w.]*(?:<[^=;()]*>)?(?:\[\])*\s+([A-Za-z_]\w*)\s*(?==(?!=))', re.M)
 LET_MUT = C(r'^\s*let\s+(?:mut\s+)?(?P<lhs>\w+)\s*(?::[^=]+)?=\s*(?P<rhs>.+)$')
 
 
@@ -113,7 +137,44 @@ def _args_text(line: str, pos: int) -> str:
     return line[k + 1:]
 
 
-def _mentions(text: str, env: Dict[str, Taint]) -> Optional[Taint]:
+QUOTED = C(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+
+
+def _first_arg(argtext: str) -> str:
+    """Text of the first top-level argument in an argument list."""
+    depth = 0
+    quote = None
+    for k, ch in enumerate(argtext):
+        if quote:
+            if ch == quote and argtext[k - 1:k] != '\\':
+                quote = None
+        elif ch in '"\'':
+            quote = ch
+        elif ch in '([{':
+            depth += 1
+        elif ch in ')]}':
+            depth -= 1
+        elif ch == ',' and depth == 0:
+            return argtext[:k]
+    return argtext
+
+
+def _sink_args(line: str, sm, kind: str, lang: str) -> str:
+    """The text a sink match consumes: its own call's arguments (`x.getWriter().println(` -> println's)."""
+    if kind == 'xss' and '=' in sm.group(0):
+        return line[sm.end():]                  # `el.innerHTML = ...`
+    at = sm.end() - 1 if sm.group(0).endswith('(') else sm.start()
+    argtext = _args_text(line, at) if '(' in line[at:] else line[sm.end():]
+    if lang == 'java' and kind == 'sql-injection':
+        argtext = _first_arg(argtext)           # the query; later arguments are bind values
+    return argtext
+
+
+def _mentions(text: str, env: Dict[str, Taint], plain_strings: bool = False) -> Optional[Taint]:
+    """Taint of the first tracked name used in `text`. With plain_strings (languages without string
+    interpolation, i.e. Java), words inside quoted string literals do not count."""
+    if plain_strings:
+        text = QUOTED.sub('""', text)
     for name, t in env.items():
         if re.search(r'(?<![\w$])' + re.escape(name) + r'(?![\w$])', text):
             return t
@@ -136,8 +197,8 @@ def _strip_sanitized(text: str, sanitizer) -> str:
     return text
 
 
-def _tainted_text(text: str, sources, env: Dict[str, Taint]) -> bool:
-    return any(p.search(text) for p, _, _ in sources) or _mentions(text, env) is not None
+def _tainted_text(text: str, sources, env: Dict[str, Taint], plain_strings: bool = False) -> bool:
+    return any(p.search(text) for p, _, _ in sources) or _mentions(text, env, plain_strings) is not None
 
 
 def fallback_taint(lang: str, code: str, func_lines: Sequence[int], issues: List[Issue]) -> List[Issue]:
@@ -149,6 +210,11 @@ def fallback_taint(lang: str, code: str, func_lines: Sequence[int], issues: List
         text = strip_code(code, style, keep_strings=True)
     except Exception:
         return issues
+    plain = lang == 'java'          # no string interpolation: names inside "..." are just text
+    if plain:
+        text = JAVA_DECL_TYPE.sub(r'\1\2 ', text)
+    elif lang == 'typescript':
+        text = TS_DECL_TYPE.sub(r'\1 ', text)
     starts = set(func_lines or ())
     env: Dict[str, Taint] = {}
     src_lines = code.split('\n')
@@ -161,8 +227,7 @@ def fallback_taint(lang: str, code: str, func_lines: Sequence[int], issues: List
             if not line[:1].isspace():
                 env = {}
             if handler is not None:
-                m = handler.search(line)
-                if m:
+                for m in handler.finditer(line):
                     env[m.group(1)] = (f"request/handler parameter '{m.group(1)}'", no, False)
         # out-argument sources
         oa = OUT_ARG.get(lang)
@@ -179,12 +244,13 @@ def fallback_taint(lang: str, code: str, func_lines: Sequence[int], issues: List
             rhs = m.group('rhs')
             lhs_names = re.findall(r'[\w$@]+(?:\.[\w$]+)*', m.group('lhs'))
             t = None
-            if not (sanitizer is not None and sanitizer.search(rhs) and not _tainted_text(_strip_sanitized(rhs, sanitizer), sources, env)):
+            if not (sanitizer is not None and sanitizer.search(rhs)
+                    and not _tainted_text(_strip_sanitized(rhs, sanitizer), sources, env, plain)):
                 for pat, label, local in sources:
                     if pat.search(rhs):
                         t = (label, no, local)
                         break
-                t = t or _mentions(rhs, env)
+                t = t or _mentions(rhs, env, plain)
             for name in lhs_names:
                 if t is not None:
                     env[name] = t
@@ -192,15 +258,13 @@ def fallback_taint(lang: str, code: str, func_lines: Sequence[int], issues: List
                     env.pop(name, None)
         # sinks
         for pat, kind, remote_only, sm in [(p, k, r, m) for p, k, r in sinks for m in p.finditer(line)]:
-            argtext = _args_text(line, sm.start()) if '(' in line[sm.start():] else line[sm.end():]
-            if kind == 'xss' and '=' in sm.group(0):
-                argtext = line[sm.end():]
+            argtext = _sink_args(line, sm, kind, lang)
             t = None
             for spat, label, local in sources:
                 if spat.search(argtext):
                     t = (label, no, local)
                     break
-            t = t or _mentions(argtext, env)
+            t = t or _mentions(argtext, env, plain)
             if t is None or (remote_only and t[2]) or (kind, no) in seen:
                 continue
             seen.add((kind, no))

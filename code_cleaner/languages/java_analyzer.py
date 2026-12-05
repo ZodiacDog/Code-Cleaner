@@ -38,6 +38,8 @@ class JavaAnalyzer(LanguageAnalyzer):
 
     LINE_COMMENT_PREFIXES = ('//', '/*', '*')
     METRIC_ALIASES = {'methods': 'functions'}
+    TS_LANG = 'java'          # optional tree-sitter grammar, used for taint tracking only
+    TS_ATTACH = False
 
     def __init__(self, config=None):
         super().__init__(Language.JAVA, JavaParser(), config)

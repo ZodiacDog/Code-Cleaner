@@ -37,7 +37,7 @@ dependencies = []
 js = ["esprima>=4.0.1"]
 # full Java AST (otherwise a pattern-based Java analyzer is used)
 java = ["javalang>=0.13.0"]
-# tree-sitter ASTs for C#, C++, Go, Ruby, Rust, SQL (+ JavaScript taint tracking).
+# tree-sitter ASTs for C#, C++, Go, Ruby, Rust, SQL, TypeScript (+ JavaScript and Java taint tracking).
 # An unusable grammar is skipped at runtime (pattern-based fallback) and reported by `code-cleaner version`.
 treesitter = [
     "tree-sitter>=0.23",
@@ -48,6 +48,8 @@ treesitter = [
     "tree-sitter-rust>=0.23",
     "tree-sitter-sql>=0.3",
     "tree-sitter-javascript>=0.23",
+    "tree-sitter-typescript>=0.23",
+    "tree-sitter-java>=0.23",
 ]
 # The OpenAI-compatible provider of the fix loop uses only the standard library (urllib);
 # the extra exists so `pip install "code-cleaner[llm]"` is a stable name.

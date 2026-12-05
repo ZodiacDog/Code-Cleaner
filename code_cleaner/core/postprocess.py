@@ -17,7 +17,8 @@ from typing import Any, List, Optional
 from .base import Issue, IssueSeverity, IssueCategory, Language, SEVERITY_ORDER
 
 TS_LANGS = {Language.CSHARP: 'csharp', Language.CPP: 'cpp', Language.GO: 'go', Language.RUBY: 'ruby',
-            Language.RUST: 'rust', Language.SQL: 'sql', Language.JAVASCRIPT: 'javascript'}
+            Language.RUST: 'rust', Language.SQL: 'sql', Language.JAVASCRIPT: 'javascript',
+            Language.TYPESCRIPT: 'typescript', Language.JAVA: 'java'}
 
 
 _local = threading.local()
@@ -40,23 +41,33 @@ def _release() -> None:
     _local.funcs = None
 
 
+def _tree_sitter_rules(lang: Language, ts_name: str, ts_tree, code: str, taint: bool,
+                       issues: List[Issue]) -> List[Issue]:
+    """Steps 1 and 2 on the tree-sitter path: rule ports, real syntax errors and taint."""
+    from . import ts_rules
+    if lang == Language.SQL:
+        return ts_rules.refine_sql(ts_tree, issues)
+    if lang in (Language.JAVASCRIPT, Language.TYPESCRIPT, Language.JAVA):   # JS, Java: rules stay on esprima/javalang
+        if lang == Language.TYPESCRIPT:     # no esprima for TypeScript: real syntax errors come from here
+            issues = ts_rules.refine_syntax(ts_name, ts_tree, issues)
+        if taint:
+            issues = ts_rules.refine_security(ts_name, ts_tree, code, issues, True, replace=False)
+        return issues
+    issues = ts_rules.refine_syntax(ts_name, ts_tree, issues)
+    return ts_rules.refine_security(ts_name, ts_tree, code, issues, taint, replace=True)
+
+
 def post_process(analyzer, code: str, tree: Any, ts_tree, issues: List[Issue]) -> List[Issue]:
     cfg = analyzer.config
     lang = analyzer.language
     file_path = getattr(analyzer, '_file_path', '') or ''
     ts_name = TS_LANGS.get(lang)
+    if ts_tree is not None and lang == Language.TYPESCRIPT:
+        ts_name = ts_tree.lang          # 'typescript' or 'tsx'
 
     # 1. tree-sitter rule ports + 2. taint
     if ts_tree is not None and ts_name:
-        from . import ts_rules
-        if lang == Language.SQL:
-            issues = ts_rules.refine_sql(ts_tree, issues)
-        elif lang == Language.JAVASCRIPT:
-            if cfg.taint:
-                issues = ts_rules.refine_security('javascript', ts_tree, code, issues, True, replace=False)
-        else:
-            issues = ts_rules.refine_syntax(ts_name, ts_tree, issues)
-            issues = ts_rules.refine_security(ts_name, ts_tree, code, issues, cfg.taint, replace=True)
+        issues = _tree_sitter_rules(lang, ts_name, ts_tree, code, cfg.taint, issues)
     elif cfg.taint and lang == Language.PYTHON and isinstance(tree, ast.AST):
         from .py_taint import python_taint
         issues = python_taint(tree, code, issues)
@@ -77,9 +88,9 @@ def post_process(analyzer, code: str, tree: Any, ts_tree, issues: List[Issue]) -
             new += ai_checks.secret_checks(code, 'python', issues)
         else:
             new += ai_checks.text_checks(lang, code, issues)
-            if lang in (Language.GO, Language.RUST, Language.CPP, Language.JAVASCRIPT):
+            if lang in (Language.GO, Language.RUST, Language.CPP, Language.JAVASCRIPT, Language.TYPESCRIPT):
                 new += ai_checks.unused_function_checks(lang, code, _functions(analyzer, tree))
-            if lang == Language.JAVASCRIPT:
+            if lang in (Language.JAVASCRIPT, Language.TYPESCRIPT):
                 new += ai_checks.js_import_checks(code, file_path, cfg)
             if ts_tree is not None and ts_name in ai_checks.TS_BLOCKS:
                 new += ai_checks.ts_unreachable(ts_tree, ts_name)

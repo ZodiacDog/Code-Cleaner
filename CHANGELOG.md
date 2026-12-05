@@ -10,18 +10,45 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ## Unreleased
 
+- **TypeScript support** (`.ts`, `.tsx`, `.mts`, `.cts`; #4). TypeScript runs every JavaScript rule plus
+  `typescript-ts-ignore` (`@ts-ignore` / `@ts-nocheck`, LOW) and the style rule `typescript-explicit-any`.
+  With the `[treesitter]` extra (now including `tree-sitter-typescript`; the `tsx` grammar is used for
+  `.tsx`) it gets exact syntax errors, AST functions and complexity, unreachable-code checks and the
+  JavaScript taint sources and sinks on the tree-sitter engine; without it, a TypeScript-aware regex
+  fallback and the line-based taint fallback. `ai-hallucinated-import` (JavaScript and TypeScript) now
+  treats tsconfig/jsconfig `paths` aliases and `baseUrl` folders as project modules.
+- Fix: `ai-unused-function` no longer reports exported JavaScript/TypeScript functions, class methods or
+  constructors (they are used from outside the file).
+- **Inline suppression comments** (#2). `# code-cleaner: ignore[rule-id]` at the end of a line drops that
+  rule's finding on that line; `ignore[rule-a, rule-b]` takes several ids (with `*` wildcards) and a bare
+  `ignore` drops every finding on the line. Each language uses its own comment marker (`#`, `//`, `/* */`,
+  `--`, `<!-- -->`). The number of dropped findings is reported as `metrics['suppressed']`;
+  `--no-inline-suppressions` / `inline_suppressions: False` (or `inline-suppressions = false` in
+  `[tool.code-cleaner]`) turns the comments off.
+- **Docs:** 30-second terminal demo of inter-procedural Python taint (an agent's HTTP tool call
+  through a helper into `subprocess` and SQL), a clean re-scan, and a SCRAWL consensus frame vs
+  the equivalent JSON. GIF and MP4 in `docs/assets/demo/`; VHS tape and sources in `examples/demo/`.
 - **Project defaults from `[tool.code-cleaner]` in `pyproject.toml`** (#3): `exclude`, `disable-rule`,
   `enable-rule`, `known-modules`, `fail-on`, `min-score`, `style-rules`, `taint`, `ai-checks` and
   `tree-sitter`, for `analyze` and `fix`. Command-line flags win (scalars replace, `--exclude` /
   `--disable-rule` / `--known-module` add to the file's lists). Read with `tomllib` on Python 3.11+; on 3.10
   with `tomli` from the new optional `[toml]` extra, otherwise skipped with a note. New flags `--no-config`
   and `--known-module NAME`.
+- **Taint tracking for Java** (#6): servlet request data (`getParameter*`, `getHeader`, `getCookies`, ...) and
+  Spring / JAX-RS handler parameters (`@RequestParam`, `@PathVariable`, `@RequestBody`, `@QueryParam`, ...)
+  are followed to JDBC / `JdbcTemplate` SQL, `Runtime.exec` / `ProcessBuilder`, `ScriptEngine.eval`,
+  `ObjectInputStream`, file paths, the servlet response writer, `sendRedirect`, `new URL` / `RestTemplate` and
+  `Class.forName`, with a source-to-sink trace. Uses the tree-sitter engine with the new `tree-sitter-java`
+  grammar in `[treesitter]`, or the line-based fallback. Parameterized queries (`?` placeholders) and numeric
+  parsing (`Integer.parseInt`) count as sanitizers. The line-based fallback also picks up every handler
+  parameter on a line and, for Java, ignores names inside string literals.
 - **Python taint tracking now follows calls one level deep within a file** (#1, #8; thanks @Rahul-pamula).
   A helper that builds and runs a SQL query or shell command from a parameter is summarized once, and a call
   that passes untrusted data into it is reported with a source, call-site and sink trace. Deeper call chains,
   cross-file calls and the other languages remain intra-procedural (see `docs/taint-tracking.md`).
-- Docs: `SECURITY.md` now lists 1.4.x as the supported line, and the README before/after demo shows the
-  current output, including the two cross-function taint findings from #8.
+- Docs: `SECURITY.md` now lists 1.4.x as the supported line; the README before/after output is labelled as
+  current `main` (the two cross-function taint findings from #8 are not in 1.4.0), and the roadmap names the
+  remaining taint gap (deeper call chains, cross-file flows).
 - Packaging: removed the dead `python_version < '3.10'` pins and `python_version >= '3.10'` markers from the
   `[treesitter]` extra (Python 3.10+ is already required) and the leftover Python 3.9 notes (#5, #7; thanks @Rahul-pamula).
 

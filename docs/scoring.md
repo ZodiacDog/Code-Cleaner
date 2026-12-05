@@ -3,7 +3,7 @@
 Each file gets two independent numbers: a **quality score** that covers all findings, and a
 **security grade** that covers only security findings. Both are computed in `core/base.py`
 (`quality_score_formula`, `security_grade_formula`) after duplicates are removed and
-`disabled_rules` is applied.
+`disabled_rules` and inline `code-cleaner: ignore[...]` comments are applied.
 
 ## Quality score (0-100)
 
