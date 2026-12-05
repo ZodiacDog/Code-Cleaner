@@ -102,7 +102,7 @@ class TestRepository(unittest.TestCase):
         self.assertEqual(proj['license'], 'Apache-2.0')
         self.assertTrue(any(n.startswith('Korg') for n in names))
         self.assertTrue(all('email' not in a for a in proj['authors'][1:]))
-        self.assertEqual(set(proj['optional-dependencies']), {'js', 'java', 'treesitter', 'llm', 'all'})
+        self.assertEqual(set(proj['optional-dependencies']), {'js', 'java', 'treesitter', 'llm', 'toml', 'all'})
 
     def test_citation_and_authors(self):
         cff = (ROOT / 'CITATION.cff').read_text()
