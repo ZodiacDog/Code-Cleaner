@@ -12,7 +12,7 @@ import re
 from typing import Dict, List, Optional, Set, Tuple
 
 from .base import IssueSeverity as S
-from .ts_engine import LangSpec, Sink, CallInfo, squeeze, EXTRA_SCOPE_TYPES
+from .ts_engine import LangSpec, Sink, CallInfo, squeeze, default_callee_text, EXTRA_SCOPE_TYPES
 from .treesitter import walk
 
 C = re.compile
@@ -638,6 +638,108 @@ JAVASCRIPT = LangSpec(
 )
 
 
-SPECS: Dict[str, LangSpec] = {s.lang: s for s in (CPP, CSHARP, GO, RUBY, RUST, JAVASCRIPT)}
+# ==========================================================================
+# Java (taint only; the rules stay on javalang / the pattern-based analyzer)
+# ==========================================================================
+
+# Spring MVC and JAX-RS annotations that bind request data to a parameter
+JAVA_PARAM_ANNOTATIONS = C(r'@(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|MatrixVariable|'
+                           r'ModelAttribute|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|'
+                           r'MatrixParam|BeanParam)\b')
+JAVA_MAPPING = C(r'@(RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping)\b')
+# without an annotation, Spring binds simple parameters of a mapped method from the query string
+JAVA_IMPLICIT_TYPES = C(r'^(String|String\[\]|List<String>|Map<String,String>|MultiValueMap<String,String>)$')
+JAVA_DB_RECEIVER = C(r'^(\w*(stmt|statement|Statement|conn|connection|Connection|jdbc|Jdbc|template|Template|'
+                     r'em|entityManager|EntityManager|session|Session|db|Db|dataSource))\.')
+
+
+def _java_modifiers(t, node) -> str:
+    mods = next((c for c in node.children if c.type == 'modifiers'), None)
+    return t.text(mods) if mods is not None else ''
+
+
+def _java_request_param(t, p, mapped: bool) -> bool:
+    """A parameter bound from the request: annotated, or a simple type on a @*Mapping method."""
+    if JAVA_PARAM_ANNOTATIONS.search(_java_modifiers(t, p)):
+        return True
+    ptype = p.child_by_field_name('type')
+    return mapped and ptype is not None and bool(JAVA_IMPLICIT_TYPES.match(squeeze(t.text(ptype))))
+
+
+def _java_handler(t, fn, params):
+    """Spring / JAX-RS controller parameters that carry request data."""
+    plist = fn.child_by_field_name('parameters')
+    if plist is None:
+        return set()
+    mapped = bool(JAVA_MAPPING.search(_java_modifiers(t, fn)))
+    names = set()
+    for p in plist.named_children:
+        if p.type not in ('formal_parameter', 'spread_parameter'):
+            continue
+        name = p.child_by_field_name('name') or next((d for d in walk(p) if d.type == 'identifier'), None)
+        if name is not None and _java_request_param(t, p, mapped):
+            names.add(t.text(name))
+    return names
+
+
+def _java_sql_guard(ci: CallInfo) -> bool:
+    """Generic method names (execute, query, update) count only on a SQL string or a database receiver."""
+    return bool(ci.states) and (ci.states[0].sql or ci.states[0].sqldyn or bool(JAVA_DB_RECEIVER.match(ci.callee)))
+
+
+JAVA = LangSpec(
+    lang='java',
+    function_types={'method_declaration', 'constructor_declaration', 'lambda_expression'},
+    decision_types={'if_statement', 'for_statement', 'enhanced_for_statement', 'while_statement', 'do_statement',
+                    'switch_label', 'catch_clause', 'ternary_expression'},
+    binary_types={'binary_expression'}, bool_ops={'&&', '||'},
+    call_types={'method_invocation': (('object', 'name'), 'arguments'),
+                'object_creation_expression': (('type',), 'arguments')},
+    assign_types={'variable_declarator': ('name', 'value'), 'assignment_expression': ('left', 'right'),
+                  'enhanced_for_statement': ('name', 'value')},
+    ident_types={'identifier'},
+    source_node_types={'field_access', 'array_access'},
+    string_types={'string_literal', 'text_block'},
+    interp_types=set(),
+    literal_types={'decimal_integer_literal', 'hex_integer_literal', 'octal_integer_literal', 'binary_integer_literal',
+                   'decimal_floating_point_literal', 'true', 'false', 'null_literal', 'character_literal'},
+    sources=[(C(r'^\w+\.(getParameter|getParameterValues|getParameterMap|getParameterNames|getQueryString)\('),
+              'HTTP request data'),
+             (C(r'^(req|request|\w*Request)\.(getHeader|getHeaders|getCookies|getPathInfo|getRequestURI|getRequestURL|'
+                r'getInputStream|getReader|getPart|getParts|getServletPath)\('), 'HTTP request data'),
+             (C(r'^System\.in$'), 'System.in')],
+    local_sources=[(C(r'^System\.(getenv|getProperty)\('), 'environment'),
+                   (C(r'^Files\.(readString|readAllLines|readAllBytes|lines)\('), 'file contents')],
+    sanitizers=C(r'(Integer|Long|Short|Byte|Double|Float|Boolean)\.(parse\w+|valueOf)|UUID\.fromString|'
+                 r'(.*\.)?(escapeHtml4|escapeHtml|escapeEcmaScript|escapeXml\w*|htmlEscape|forHtml\w*|forUriComponent)|'
+                 r'URLEncoder\.encode|FilenameUtils\.getName|ESAPI\.encoder\(\)\.\w+|(.*\.)?(length|size|hashCode)'),
+    sinks=[
+        Sink('sql-injection', C(r'.*\.(executeQuery|executeUpdate|executeLargeUpdate|addBatch|prepareStatement|prepareCall|'
+                                r'createQuery|createNativeQuery|createSQLQuery|queryForObject|queryForList|queryForMap|'
+                                r'queryForRowSet|batchUpdate|nativeQuery)'), args=(0,)),
+        Sink('sql-injection', C(r'.*\.(execute|query|update)'), args=(0,), only_if=_java_sql_guard),
+        Sink('command-injection', C(r'(.*\.)?Runtime\.getRuntime\(\)\.exec|\w*[Rr]untime\.exec'), args=(0,)),
+        Sink('command-injection', C(r'new(java\.lang\.)?ProcessBuilder|.*\.command')),
+        Sink('code-injection', C(r'\w*([Ee]ngine|[Ss]cript\w*)\.eval'), args=(0,)),
+        Sink('deserialization', C(r'new(java\.io\.)?ObjectInputStream|newXMLDecoder'), args=(0,)),
+        Sink('path-traversal', C(r'new(java\.io\.)?(File|FileInputStream|FileOutputStream|FileReader|FileWriter|'
+                                 r'RandomAccessFile|PrintWriter)|(java\.nio\.file\.)?(Paths\.get|Path\.of|Files\.\w+)'),
+             args=(0,), remote_only=True),
+        Sink('xss', C(r'(.*\.)?getWriter\(\)\.(print|println|write|append|format)|out\.(print|println|write)'),
+             name='the servlet response writer', remote_only=True, severity=S.MEDIUM),
+        Sink('open-redirect', C(r'\w+\.sendRedirect'), args=(0,), remote_only=True),
+        Sink('ssrf', C(r'new(java\.net\.)?URL|URI\.create|.*\.(getForObject|getForEntity|postForObject|exchange)'),
+             args=(0,), remote_only=True),
+        Sink('dynamic-dispatch', C(r'Class\.forName'), args=(0,), remote_only=True),
+    ],
+    handler_params=_java_handler,
+    params_of=lambda t, fn: _params_generic(t, fn),
+    callee_text=lambda t, n: ('new' + squeeze(t.text(n.child_by_field_name('type')))
+                              if n.type == 'object_creation_expression'
+                              else default_callee_text(t, n, JAVA)),
+)
+
+
+SPECS: Dict[str, LangSpec] = {s.lang: s for s in (CPP, CSHARP, GO, RUBY, RUST, JAVASCRIPT, JAVA)}
 REPLACED = {'cpp': CPP_REPLACED, 'csharp': CSHARP_REPLACED, 'go': GO_REPLACED,
             'ruby': RUBY_REPLACED, 'rust': RUST_REPLACED}

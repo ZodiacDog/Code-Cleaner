@@ -17,7 +17,7 @@ from typing import Any, List, Optional
 from .base import Issue, IssueSeverity, IssueCategory, Language, SEVERITY_ORDER
 
 TS_LANGS = {Language.CSHARP: 'csharp', Language.CPP: 'cpp', Language.GO: 'go', Language.RUBY: 'ruby',
-            Language.RUST: 'rust', Language.SQL: 'sql', Language.JAVASCRIPT: 'javascript'}
+            Language.RUST: 'rust', Language.SQL: 'sql', Language.JAVASCRIPT: 'javascript', Language.JAVA: 'java'}
 
 
 _local = threading.local()
@@ -51,9 +51,9 @@ def post_process(analyzer, code: str, tree: Any, ts_tree, issues: List[Issue]) -
         from . import ts_rules
         if lang == Language.SQL:
             issues = ts_rules.refine_sql(ts_tree, issues)
-        elif lang == Language.JAVASCRIPT:
+        elif lang in (Language.JAVASCRIPT, Language.JAVA):     # taint only: the rules stay on esprima/javalang
             if cfg.taint:
-                issues = ts_rules.refine_security('javascript', ts_tree, code, issues, True, replace=False)
+                issues = ts_rules.refine_security(ts_name, ts_tree, code, issues, True, replace=False)
         else:
             issues = ts_rules.refine_syntax(ts_name, ts_tree, issues)
             issues = ts_rules.refine_security(ts_name, ts_tree, code, issues, cfg.taint, replace=True)
