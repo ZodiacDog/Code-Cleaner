@@ -13,6 +13,7 @@ from typing import Optional, Union
 from .core.base import Language, AnalysisResult, AnalyzerConfig, EXTENSION_MAP
 from .languages.python_analyzer import PythonAnalyzer
 from .languages.javascript_analyzer import JavaScriptAnalyzer
+from .languages.typescript_analyzer import TypeScriptAnalyzer
 from .languages.java_analyzer import JavaAnalyzer
 from .languages.csharp_analyzer import CSharpAnalyzer
 from .languages.cpp_analyzer import CppAnalyzer
@@ -27,6 +28,7 @@ from .languages.scrawl_analyzer import SCRAWLAnalyzer
 _ANALYZERS = {
     Language.PYTHON: PythonAnalyzer,
     Language.JAVASCRIPT: JavaScriptAnalyzer,
+    Language.TYPESCRIPT: TypeScriptAnalyzer,
     Language.JAVA: JavaAnalyzer,
     Language.CSHARP: CSharpAnalyzer,
     Language.CPP: CppAnalyzer,
@@ -46,7 +48,7 @@ def detect_language(file_path: str) -> Optional[Language]:
 
 
 class CodeCleaner:
-    """Main Code Cleaner system supporting 11 languages
+    """Main Code Cleaner system supporting 12 languages
 
     config: None, a dict, or an AnalyzerConfig. Example:
         CodeCleaner(config={'style_rules': True})

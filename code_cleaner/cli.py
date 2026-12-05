@@ -5,7 +5,7 @@ Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 eng
 
     code-cleaner analyze PATH [PATH ...] [--format text|json|sarif] [--output FILE]
                          [--style-rules] [--enable-rule ID] [--disable-rule ID]
-                         [--no-tree-sitter] [--no-taint] [--no-ai-checks]
+                         [--no-tree-sitter] [--no-taint] [--no-ai-checks] [--no-inline-suppressions]
                          [--min-score N] [--fail-on critical|high|medium|low|info|none]
                          [--known-module NAME] [--no-config]
     code-cleaner fix FILE [--provider mock|openai] [--model M] [--base-url URL]
@@ -81,6 +81,8 @@ def _config(args) -> dict:
         cfg['known_modules'] = args.known_modules
     if getattr(args, 'no_scrawl_compiler', False):
         cfg['scrawl_compiler'] = 'off'
+    if getattr(args, 'no_inline_suppressions', False):
+        cfg['inline_suppressions'] = False
     return cfg
 
 
@@ -201,6 +203,8 @@ def _common(p):
     p.add_argument('--no-tree-sitter', action='store_true', help='use the pattern-based analyzers only')
     p.add_argument('--no-taint', action='store_true', help='disable taint/data-flow tracking')
     p.add_argument('--no-ai-checks', action='store_true', help='disable AI-mistake checks')
+    p.add_argument('--no-inline-suppressions', action='store_true',
+                   help='ignore `code-cleaner: ignore[...]` comments and report every finding')
     p.add_argument('--project-root', metavar='DIR', help='folder with requirements.txt/pyproject.toml/package.json')
     p.add_argument('--known-module', dest='known_modules', action='append', metavar='NAME',
                    help='module/package name never reported as hallucinated (repeatable)')

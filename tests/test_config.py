@@ -219,7 +219,7 @@ class TestApplyToArgs(unittest.TestCase):
                                               '--enable-rule', 'r1'])
         values, warnings = config.parse_table('pyproject.toml', {
             'fail-on': 'high', 'min-score': 80, 'exclude': ['vendor/*'], 'enable-rule': ['r2'],
-            'style_rules': True, 'tree-sitter': False})
+            'style_rules': True, 'tree-sitter': False, 'inline-suppressions': False})
         self.assertEqual(warnings, [])
         config.apply_to_args(args, values)
         self.assertEqual(args.fail_on, 'low')
@@ -228,6 +228,7 @@ class TestApplyToArgs(unittest.TestCase):
         self.assertEqual(args.enable_rule, ['r1'])
         self.assertTrue(args.style_rules)
         self.assertTrue(args.no_tree_sitter)
+        self.assertTrue(args.no_inline_suppressions)
 
 
 if __name__ == '__main__':

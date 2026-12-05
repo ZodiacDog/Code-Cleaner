@@ -18,6 +18,7 @@ class Language(Enum):
     """Supported programming languages"""
     PYTHON = "python"
     JAVASCRIPT = "javascript"
+    TYPESCRIPT = "typescript"
     JAVA = "java"
     CSHARP = "csharp"
     CPP = "cpp"
@@ -34,6 +35,8 @@ EXTENSION_MAP = {
     '.py': Language.PYTHON, '.pyw': Language.PYTHON,
     '.js': Language.JAVASCRIPT, '.mjs': Language.JAVASCRIPT, '.cjs': Language.JAVASCRIPT,
     '.jsx': Language.JAVASCRIPT,
+    '.ts': Language.TYPESCRIPT, '.tsx': Language.TYPESCRIPT, '.mts': Language.TYPESCRIPT,
+    '.cts': Language.TYPESCRIPT,
     '.java': Language.JAVA,
     '.cs': Language.CSHARP,
     '.cpp': Language.CPP, '.cc': Language.CPP, '.cxx': Language.CPP, '.c': Language.CPP,
@@ -140,6 +143,8 @@ class AnalyzerConfig:
     known_modules: extra module/package names to treat as installed.
     scrawl_compiler: 'auto' (default) also checks SCRAWL files with the real `rosetta` compiler
                    when it is installed; 'off' never runs it (v1.4).
+    inline_suppressions: honour `code-cleaner: ignore[rule-id]` comments on a finding's line
+                   (default True; False reports every finding, e.g. for an audit).
     """
     style_rules: bool = False
     enabled_rules: Optional[set] = None
@@ -150,6 +155,7 @@ class AnalyzerConfig:
     project_root: Optional[str] = None
     known_modules: set = field(default_factory=set)
     scrawl_compiler: str = 'auto'     # v1.4: 'auto' = also run `rosetta check` when installed, 'off' = never
+    inline_suppressions: bool = True  # `# code-cleaner: ignore[rule-id]` comments (see core/suppress.py)
 
     @classmethod
     def from_any(cls, config: Union[None, dict, "AnalyzerConfig"]) -> "AnalyzerConfig":
@@ -169,6 +175,7 @@ class AnalyzerConfig:
                 project_root=config.get('project_root'),
                 known_modules=set(config.get('known_modules', ()) or ()),
                 scrawl_compiler=str(config.get('scrawl_compiler', 'auto')),
+                inline_suppressions=bool(config.get('inline_suppressions', True)),
             )
         raise TypeError("config must be None, a dict, or AnalyzerConfig")
 
@@ -320,11 +327,12 @@ class LanguageAnalyzer(ABC):
             raise TypeError(f"code must be str, not {type(code).__name__}")
         self._file_path = file_path or ""
         tree = self.parser.parse(code)
-        # v1.2: optional tree-sitter parse (C#, C++, Go, Ruby, Rust, SQL; JavaScript and Java for taint)
+        # v1.2: optional tree-sitter parse (C#, C++, Go, Ruby, Rust, SQL, TypeScript; JavaScript and Java for taint)
         ts_tree = None
-        if self.TS_LANG and self.config.use_tree_sitter():
+        grammar = self.tree_sitter_grammar(code, self._file_path)
+        if grammar and self.config.use_tree_sitter():
             from .treesitter import parse as ts_parse
-            ts_tree = ts_parse(self.TS_LANG, code)
+            ts_tree = ts_parse(grammar, code)
             if ts_tree is not None and self.TS_ATTACH and isinstance(tree, dict):
                 tree['ts'] = ts_tree
 
@@ -353,10 +361,10 @@ class LanguageAnalyzer(ABC):
                 message=f"Internal analyzer error in v1.2 checks: {type(e).__name__}: {e}",
                 line=1, rule_id='internal-error'))
 
-        issues = self.finalize_issues(issues)
-        if self.config.disabled_rules:
-            issues = [i for i in issues if i.effective_rule_id not in self.config.disabled_rules]
+        issues, suppressed = self.filter_issues(code, self.finalize_issues(issues))
         metrics = self.compute_metrics(code, tree)
+        if suppressed:
+            metrics['suppressed'] = suppressed
         quality = self.calculate_quality_score(issues, metrics.get('code_lines'))
         grade, sec_score = self.calculate_security_grade(issues)
         return AnalysisResult(
@@ -378,6 +386,15 @@ class LanguageAnalyzer(ABC):
             out.append(i)
         out.sort(key=lambda i: (i.line, SEVERITY_ORDER.get(i.severity, 9)))
         return out
+
+    def filter_issues(self, code: str, issues: List[Issue]):
+        """Apply disabled_rules and inline `code-cleaner: ignore[...]` comments; return (issues, suppressed)."""
+        if self.config.disabled_rules:
+            issues = [i for i in issues if i.effective_rule_id not in self.config.disabled_rules]
+        if not self.config.inline_suppressions:
+            return issues, 0
+        from .suppress import apply as apply_suppressions
+        return apply_suppressions(code, self.LINE_COMMENT_PREFIXES, issues)
 
     def compute_metrics(self, code: str, tree: Any) -> Dict[str, Any]:
         lines = code.split('\n')
@@ -408,6 +425,10 @@ class LanguageAnalyzer(ABC):
         for alias, src in self.METRIC_ALIASES.items():
             metrics[alias] = metrics[src]
         return metrics
+
+    def tree_sitter_grammar(self, code: str, file_path: str) -> Optional[str]:
+        """Grammar used for this file (TS_LANG; TypeScript picks 'tsx' for .tsx files)."""
+        return self.TS_LANG
 
     # ---- style-rule helper ----
     def style(self, rule_id: str, category: IssueCategory, message: str, line: int, **kw) -> List[Issue]:

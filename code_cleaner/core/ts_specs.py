@@ -8,6 +8,7 @@ ts_engine.py. Sink `report` functions reproduce the v1.1 pattern-rule messages s
 comparable on both paths; on the tree-sitter path they only fire on real call nodes.
 """
 
+import dataclasses
 import re
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -523,7 +524,7 @@ RUST_REPLACED = C(r"^(Shell command execution - injection risk|Command execution
 
 
 # ==========================================================================
-# JavaScript (taint + AI checks only; rules stay on esprima / fallback)
+# JavaScript (taint + AI checks only; rules stay on esprima / fallback; TypeScript reuses it below)
 # ==========================================================================
 
 JS_FUNCS = {'function_declaration', 'function_expression', 'arrow_function', 'method_definition',
@@ -639,6 +640,41 @@ JAVASCRIPT = LangSpec(
 
 
 # ==========================================================================
+# TypeScript / TSX: the JavaScript spec (the grammars share its node types); parameters are
+# wrapped in required_parameter / optional_parameter nodes, and type nodes are never identifiers.
+# ==========================================================================
+
+def _ts_params(t, fn):
+    ps = fn.child_by_field_name('parameters') or fn.child_by_field_name('parameter')
+    if ps is None:
+        return []
+    if ps.type == 'identifier':
+        return [(t.text(ps), '')]
+    out = []
+    for c in ps.named_children:
+        if c.type not in ('required_parameter', 'optional_parameter'):
+            continue
+        pat = c.child_by_field_name('pattern')
+        ty = c.child_by_field_name('type')
+        ty_text = t.text(ty).lstrip(':').strip() if ty is not None else ''
+        if pat is None:
+            continue
+        if pat.type == 'identifier':
+            out.append((t.text(pat), ty_text))
+        elif pat.type == 'rest_pattern':
+            out += [(t.text(d), ty_text) for d in pat.named_children if d.type == 'identifier']
+        elif pat.type in ('object_pattern', 'array_pattern'):
+            for d in walk(pat):
+                if d.type in ('shorthand_property_identifier_pattern', 'identifier'):
+                    out.append((t.text(d), 'destructured'))
+    return out
+
+
+TYPESCRIPT = dataclasses.replace(JAVASCRIPT, lang='typescript', params_of=_ts_params)
+TSX = dataclasses.replace(TYPESCRIPT, lang='tsx')
+
+
+# ==========================================================================
 # Java (taint only; the rules stay on javalang / the pattern-based analyzer)
 # ==========================================================================
 
@@ -740,6 +776,6 @@ JAVA = LangSpec(
 )
 
 
-SPECS: Dict[str, LangSpec] = {s.lang: s for s in (CPP, CSHARP, GO, RUBY, RUST, JAVASCRIPT, JAVA)}
+SPECS: Dict[str, LangSpec] = {s.lang: s for s in (CPP, CSHARP, GO, RUBY, RUST, JAVASCRIPT, TYPESCRIPT, TSX, JAVA)}
 REPLACED = {'cpp': CPP_REPLACED, 'csharp': CSHARP_REPLACED, 'go': GO_REPLACED,
             'ruby': RUBY_REPLACED, 'rust': RUST_REPLACED}

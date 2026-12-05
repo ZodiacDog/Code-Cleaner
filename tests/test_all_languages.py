@@ -35,6 +35,14 @@ function test() {
     innerHTML = userInput;
 }
 ''',
+
+    Language.TYPESCRIPT: '''
+function test(userInput: string): void {
+    eval(userInput as any);
+    // @ts-ignore
+    document.body.innerHTML = userInput;
+}
+''',
     
     Language.JAVA: '''
 public class Test {
@@ -112,6 +120,7 @@ halt
 EXPECTED = {
     Language.PYTHON: ['eval', 'Hardcoded password'],
     Language.JAVASCRIPT: ['eval', 'innerHTML'],
+    Language.TYPESCRIPT: ['eval', 'innerHTML', '@ts-ignore'],
     Language.JAVA: ['Runtime.exec', 'Hardcoded password'],
     Language.CSHARP: ['Process.Start', 'Hardcoded API key'],
     Language.CPP: ['strcpy', 'system'],

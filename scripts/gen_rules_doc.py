@@ -29,7 +29,7 @@ PKG = ROOT / 'code_cleaner'
 SEVS = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO']
 CATS = {c.name: c for c in IssueCategory}
 LANG_OF_FILE = {
-    'python': 'Python', 'javascript': 'JavaScript', 'java': 'Java', 'csharp': 'C#', 'cpp': 'C++',
+    'python': 'Python', 'javascript': 'JavaScript, TypeScript', 'typescript': 'TypeScript', 'java': 'Java', 'csharp': 'C#', 'cpp': 'C++',
     'sql': 'SQL', 'go': 'Go', 'ruby': 'Ruby', 'rust': 'Rust', 'html': 'HTML',
     'scrawl': 'SCRAWL',
 }
@@ -202,7 +202,7 @@ def explicit_tables(rules):
         rules[f"taint-{kind}"].append({
             'sev': {sev.name}, 'cat': 'SECURITY',
             'msg': f"Untrusted input reaches a dangerous sink: {ts_engine.KIND_TITLES[kind]} ({cwe}). Fix: {advice}",
-            'lang': 'Python, JS, Java, C#, C++, Go, Ruby, Rust', 'src': 'code_cleaner/core/ts_engine.py (TAINT_KINDS)',
+            'lang': 'Python, JS, TS, Java, C#, C++, Go, Ruby, Rust', 'src': 'code_cleaner/core/ts_engine.py (TAINT_KINDS)',
             'kind': 'taint'})
 
 
@@ -236,7 +236,8 @@ def build() -> str:
     out = ["# Rules reference", "",
            "Generated from the source code by `python scripts/gen_rules_doc.py`. Do not edit by hand.", "",
            "Every finding carries a rule id (`Issue.effective_rule_id`; JSON `rule_id`; SARIF `ruleId`). Use it with",
-           "`disabled_rules` / `--disable-rule`. Rules whose id contains `/` are the v1.0/v1.1 rules: their id is",
+           "`disabled_rules` / `--disable-rule` (every file), or in a `code-cleaner: ignore[rule-id]` comment on the",
+           "finding's own line (see the README). Rules whose id contains `/` are the v1.0/v1.1 rules: their id is",
            "derived from the category and message (`derive_rule_id`), and runtime parts of the message are shown",
            "as `{...}`; where such a part ends up in the id it is shown as `*` (for example\n"
            "`security/hardcoded-*` covers `security/hardcoded-password`, `security/hardcoded-token`, ...).\n"
