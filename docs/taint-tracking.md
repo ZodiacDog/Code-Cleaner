@@ -7,7 +7,7 @@ A flow becomes a `taint-*` finding rated CRITICAL or HIGH, with a trace of the s
 
 | Language | Engine | Module |
 |---|---|---|
-| Python | `ast`, per function, inter-statement | `core/py_taint.py` |
+| Python | `ast`, inter-statement + one-level intra-file calls | `core/py_taint.py` |
 | JavaScript, C#, C++, Go, Ruby, Rust | tree-sitter data-flow engine (with `[treesitter]`) | `core/ts_engine.py`, `core/ts_specs.py` |
 | same, without tree-sitter | line-based fallback | `core/taint_fallback.py` |
 | Java, HTML, SQL | none | - |
@@ -82,8 +82,10 @@ def ping():
 
 ## Limits
 
-- Intra-procedural: taint does not follow calls into other functions or across files. Parameters of
-  recognized route handlers are treated as sources instead.
+- Limited inter-procedural scope: Python taint tracking follows calls one level deep within the
+  same file using parameter-to-sink summaries (reporting tainted call sites with a trace naming both
+  functions). Deeper call chains (2+ levels), cross-file calls, and the tree-sitter/fallback
+  engines remain intra-procedural. Parameters of recognized route handlers are treated as sources.
 - Containers are coarse: a dict or list that receives tainted data is tainted as a whole.
 - Custom sanitizers are not recognized; use `--disable-rule` or rename through a known sanitizer.
 - Turn taint tracking off with `--no-taint` / `taint=False`.

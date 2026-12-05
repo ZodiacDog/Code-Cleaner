@@ -401,6 +401,81 @@ class TestTaintPython(unittest.TestCase):
         self.assertFalse([i for i in r.issues if (i.rule_id or '').startswith('taint-')])
         self.assertTrue(find(r, line=3, sev=CRIT))                  # v1.1 rule unchanged
 
+    def test_interproc_sql_injection_with_trace(self):
+        code = src('''
+            def get_user(conn, username):
+                """Doc."""
+                query = "SELECT * FROM users WHERE name = '" + username + "'"
+                return conn.execute(query).fetchall()
+
+            def handler(conn):
+                """Doc."""
+                get_user(conn, input("u"))
+        ''')
+        r = self.cc.analyze(code, L.PYTHON)
+        hit = find(r, rule='taint-sql-injection', line=8, sev=CRIT)
+        self.assertTrue(hit, r.issues)
+        trace_notes = ' | '.join(step['note'] for step in hit[0].trace)
+        self.assertIn('handler()', trace_notes)
+        self.assertIn('get_user()', trace_notes)
+        self.assertTrue(any(step['line'] == 4 for step in hit[0].trace))
+
+    def test_interproc_keyword_arg_and_self_method(self):
+        code = src('''
+            import os
+            class Runner:
+                def run_cmd(self, cmd):
+                    os.system("echo " + cmd)
+                def handle(self):
+                    self.run_cmd(cmd=input("cmd"))
+        ''')
+        r = self.cc.analyze(code, L.PYTHON)
+        hit = find(r, rule='taint-command-injection', line=6, sev=CRIT)
+        self.assertTrue(hit, r.issues)
+        trace_notes = ' | '.join(step['note'] for step in hit[0].trace)
+        self.assertIn('handle()', trace_notes)
+        self.assertIn('run_cmd()', trace_notes)
+
+    def test_interproc_sanitized_and_constant_not_tainted(self):
+        code = src('''
+            import os, shlex, requests
+            def get_user(conn, username):
+                query = "SELECT * FROM users WHERE name = '" + username + "'"
+                return conn.execute(query).fetchall()
+
+            def run_cmd(arg):
+                os.system("ls " + arg)
+
+            def safe_helper(conn, uid):
+                clean = int(uid)
+                return conn.execute("SELECT * FROM users WHERE id = " + str(clean))
+
+            def fetch(url):
+                return requests.get(url)
+
+            def handler(conn):
+                get_user(conn, "alice")
+                get_user(conn, int(input("id")))
+                run_cmd(shlex.quote(input("arg")))
+                safe_helper(conn, input("uid"))
+                fetch(os.environ["URL"])
+        ''')
+        r = self.cc.analyze(code, L.PYTHON)
+        self.assertFalse([i for i in r.issues if (i.rule_id or '').startswith('taint-')], r.issues)
+
+    def test_interproc_recursive_is_bounded(self):
+        code = src('''
+            import os
+            def rec(x):
+                if x:
+                    rec(x)
+                os.system(x)
+            def caller():
+                rec(input("x"))
+        ''')
+        r = self.cc.analyze(code, L.PYTHON)
+        self.assertTrue(find(r, rule='taint-command-injection', line=7, sev=CRIT), r.issues)
+
 
 class TestTaintJavaScript(unittest.TestCase):
 

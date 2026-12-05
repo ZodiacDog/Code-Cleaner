@@ -370,8 +370,9 @@ Worked examples in [docs/scoring.md](docs/scoring.md).
 
 ## Limitations
 
-- Static, per-file analysis. Taint tracking follows data inside one function of one file; it does not
-  follow calls into other functions or files.
+- Static, per-file analysis. Python taint tracking follows calls one level deep within the same file
+  (using function summaries); deeper call chains, cross-file calls, and taint tracking for other
+  languages stay inside one function of one file.
 - No taint tracking for Java, HTML or SQL. Without tree-sitter, taint for JS/C#/C++/Go/Ruby/Rust is
   line-based and can miss flows that span several statements in unusual ways.
 - The pattern-based analyzers (used when a parser is missing) can miss problems hidden by macros,
