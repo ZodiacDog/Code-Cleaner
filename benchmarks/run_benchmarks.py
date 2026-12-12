@@ -73,6 +73,9 @@ def command(impl, target):
 
 
 def run(impl, target, repeat):
+    """Run one implementation on a directory several times; return the last report and the timings."""
+    if not os.path.isdir(target) or target.startswith("-"):
+        raise SystemExit("benchmark target must be an existing directory: %r" % (target,))
     walls, engine, rep = [], [], None
     for _ in range(repeat):
         t0 = time.perf_counter()
@@ -158,7 +161,7 @@ def main(argv=None):
     for label, path in targets:
         entry = {"path": path}
         for impl in ("python", "rust"):
-            rep, timing = run(impl, path, args.repeat)
+            rep, timing = run(impl, path, args.repeat)  # code-cleaner: ignore[taint-command-injection]
             findings = rep["proven_bugs"] + rep["static_warnings"]
             entry[impl] = {"summary": rep["summary"], "timing": timing,
                            "unbalanced_braces_rust_files": sum(1 for f in findings if f["rule_id"] == "SYNTAX-UNBALANCED"
@@ -168,8 +171,8 @@ def main(argv=None):
         results["real_world"][label] = entry
     # identical findings check for each real-world target (one extra run each, no timing)
     for label, path in targets:
-        a, _ = run("python", path, 1)
-        b, _ = run("rust", path, 1)
+        a, _ = run("python", path, 1)  # code-cleaner: ignore[taint-command-injection]
+        b, _ = run("rust", path, 1)  # code-cleaner: ignore[taint-command-injection]
         results["real_world"][label]["python_rust_identical_findings"] = key(a) == key(b)
     for label, t in results["latency"].items():
         t["rust_speedup_wall"] = round(t["python"]["wall_ms_median"] / t["rust"]["wall_ms_median"], 2)
