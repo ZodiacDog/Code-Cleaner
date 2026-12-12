@@ -13,10 +13,10 @@
 #
 # Inputs are set by the host as compare-and-swap lines between
 # '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate
-# load). code_cleaner/verify/gate.py and rust/src/scrawlgate.rs render
+# load). code_cleaner/verify/gate.py and rust/src/verify.rs render
 # that block and run this program on the rosetta 1.4.0 VM;
-# scrawl/run_scrawl_suite.py checks every input combination against
-# the Python and Rust implementations.
+# tests/test_scrawl_v2.py and rust/tests/scrawl_tables.rs check every
+# input combination against the Python and Rust implementations.
 #
 # Author: Michael L. McKnight (ML) · ML Innovations Research Lab
 # Contact: ml.innovations.research.lab@gmail.com · Pheba, Mississippi

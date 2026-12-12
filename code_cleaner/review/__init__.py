@@ -62,7 +62,7 @@ POLICY_PROVEN, POLICY_DROPPED, POLICY_NOT_SENT = 1, 3, 4
 
 def ai_policy(opted_in: bool, in_top_k: bool, has_reproducer: bool, confirmed: bool) -> int:
     """Same decision table as scrawl/ai_review_policy.scrawl (checked for every input combination
-    by scrawl/run_scrawl_suite.py): 1 = Proven Bug, 3 = Dropped, 4 = never sent to a model."""
+    by tests/test_scrawl_v2.py): 1 = Proven Bug, 3 = Dropped, 4 = never sent to a model."""
     if not opted_in or not in_top_k:
         return POLICY_NOT_SENT
     if has_reproducer and confirmed:

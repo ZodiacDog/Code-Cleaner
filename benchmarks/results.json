@@ -1,0 +1,501 @@
+{
+  "tool": "code-cleaner",
+  "version": "2.0.0",
+  "generated": "2026-12-12T14:48:58Z",
+  "environment": {
+    "python": "3.13.5",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)",
+    "rosetta": "rosetta 1.4.0 (ROSETTA 1.4)",
+    "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+    "cpu_count": 8,
+    "git_commit": "41f20bc"
+  },
+  "method": "Code Cleaner v2.0 - reproducible benchmarks (precision / recall / F1 / false-positive rate / latency)\nML Innovations Research Lab - Michael L. McKnight (ML)\nml.innovations.research.lab@gmail.com | Pheba, Mississippi\nCo-author: Korg (AI assistant, Grok Bot)\n\nCode Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.\nFree, open source and offline-first for every company and individual.\n\nEvery number is measured by running the two complete implementations as a user would:\n    python -m code_cleaner hunt <path> --format json        (Python implementation)\n    rust/target/release/code-cleaner-rs hunt <path> ...     (Rust implementation)\n\nGround truth (benchmarks/corpus/): a trailing '# BUG: RULE-ID' ('// BUG: RULE-ID' in Rust) marks a\nreal bug on that line (several rules: 'BUG: A, B'); '# SAFE' / '// SAFE' marks a look-alike that is safe.\n  TP  = reported (file, line, rule) that matches a BUG marker\n  FP  = reported bug-rule finding (any rule except CLEAN-*) that matches no BUG marker\n  FN  = BUG marker that no finding matches (the corpus deliberately contains bugs the engine\n        misses - *_hard_misses.* - so recall is honest, not 100% by construction)\n  precision = TP / (TP + FP)   recall = TP / (TP + FN)   F1 = harmonic mean\n  false-positive rate = SAFE look-alike lines that got a bug finding / all SAFE lines\nLatency: wall clock of the whole CLI process (median of --repeat runs, interpreter start-up\nincluded) plus the engine's own 'timing_ms'.",
+  "corpus": {
+    "python": {
+      "all_findings": {
+        "ground_truth_bugs": 63,
+        "safe_lookalikes": 42,
+        "tp": 59,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.9365,
+        "f1": 0.9672,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": [
+          "benchmarks/corpus/python/py_hard_misses.py:15 PY-TAINT-SQLI",
+          "benchmarks/corpus/python/py_hard_misses.py:20 PY-TAINT-CMDI",
+          "benchmarks/corpus/python/py_none.py:15 PY-NONE-DEREF",
+          "benchmarks/corpus/rust/rs_hard_misses.rs:16 RS-TAINT-CMDI"
+        ]
+      },
+      "proven_bugs_only": {
+        "ground_truth_bugs": 63,
+        "safe_lookalikes": 42,
+        "tp": 24,
+        "fp": 0,
+        "fn": 39,
+        "precision": 1.0,
+        "recall": 0.381,
+        "f1": 0.5517,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": []
+      },
+      "python": {
+        "ground_truth_bugs": 40,
+        "safe_lookalikes": 32,
+        "tp": 37,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.925,
+        "f1": 0.961,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": [
+          "benchmarks/corpus/python/py_hard_misses.py:15 PY-TAINT-SQLI",
+          "benchmarks/corpus/python/py_hard_misses.py:20 PY-TAINT-CMDI",
+          "benchmarks/corpus/python/py_none.py:15 PY-NONE-DEREF"
+        ]
+      },
+      "rust": {
+        "ground_truth_bugs": 14,
+        "safe_lookalikes": 10,
+        "tp": 13,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9286,
+        "f1": 0.963,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": [
+          "benchmarks/corpus/rust/rs_hard_misses.rs:16 RS-TAINT-CMDI"
+        ]
+      },
+      "scrawl": {
+        "ground_truth_bugs": 9,
+        "safe_lookalikes": 0,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    },
+    "rust": {
+      "all_findings": {
+        "ground_truth_bugs": 63,
+        "safe_lookalikes": 42,
+        "tp": 59,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.9365,
+        "f1": 0.9672,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": [
+          "benchmarks/corpus/python/py_hard_misses.py:15 PY-TAINT-SQLI",
+          "benchmarks/corpus/python/py_hard_misses.py:20 PY-TAINT-CMDI",
+          "benchmarks/corpus/python/py_none.py:15 PY-NONE-DEREF",
+          "benchmarks/corpus/rust/rs_hard_misses.rs:16 RS-TAINT-CMDI"
+        ]
+      },
+      "proven_bugs_only": {
+        "ground_truth_bugs": 63,
+        "safe_lookalikes": 42,
+        "tp": 24,
+        "fp": 0,
+        "fn": 39,
+        "precision": 1.0,
+        "recall": 0.381,
+        "f1": 0.5517,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": []
+      },
+      "python": {
+        "ground_truth_bugs": 40,
+        "safe_lookalikes": 32,
+        "tp": 37,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.925,
+        "f1": 0.961,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": [
+          "benchmarks/corpus/python/py_hard_misses.py:15 PY-TAINT-SQLI",
+          "benchmarks/corpus/python/py_hard_misses.py:20 PY-TAINT-CMDI",
+          "benchmarks/corpus/python/py_none.py:15 PY-NONE-DEREF"
+        ]
+      },
+      "rust": {
+        "ground_truth_bugs": 14,
+        "safe_lookalikes": 10,
+        "tp": 13,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9286,
+        "f1": 0.963,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": [
+          "benchmarks/corpus/rust/rs_hard_misses.rs:16 RS-TAINT-CMDI"
+        ]
+      },
+      "scrawl": {
+        "ground_truth_bugs": 9,
+        "safe_lookalikes": 0,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "safe_lines_flagged": 0,
+        "false_positives": [],
+        "missed": []
+      }
+    },
+    "python_rust_identical_findings": true
+  },
+  "latency": {
+    "benchmarks/corpus": {
+      "python": {
+        "wall_ms_median": 121.07,
+        "wall_ms_min": 114.75,
+        "engine_ms_median": 37.86,
+        "runs": 5
+      },
+      "rust": {
+        "wall_ms_median": 5.81,
+        "wall_ms_min": 5.65,
+        "engine_ms_median": 4.65,
+        "runs": 5
+      },
+      "rust_speedup_wall": 20.84,
+      "rust_speedup_engine": 8.14
+    },
+    "CadenceGate": {
+      "python": {
+        "wall_ms_median": 436.9,
+        "wall_ms_min": 432.64,
+        "engine_ms_median": 351.05,
+        "runs": 5
+      },
+      "rust": {
+        "wall_ms_median": 35.91,
+        "wall_ms_min": 35.31,
+        "engine_ms_median": 34.22,
+        "runs": 5
+      },
+      "rust_speedup_wall": 12.17,
+      "rust_speedup_engine": 10.26
+    },
+    "self: code_cleaner/": {
+      "python": {
+        "wall_ms_median": 1830.71,
+        "wall_ms_min": 1786.05,
+        "engine_ms_median": 1732.07,
+        "runs": 5
+      },
+      "rust": {
+        "wall_ms_median": 197.45,
+        "wall_ms_min": 196.41,
+        "engine_ms_median": 194.74,
+        "runs": 5
+      },
+      "rust_speedup_wall": 9.27,
+      "rust_speedup_engine": 8.89
+    },
+    "self: rust/src/": {
+      "python": {
+        "wall_ms_median": 394.61,
+        "wall_ms_min": 393.3,
+        "engine_ms_median": 314.77,
+        "runs": 5
+      },
+      "rust": {
+        "wall_ms_median": 32.64,
+        "wall_ms_min": 31.74,
+        "engine_ms_median": 30.07,
+        "runs": 5
+      },
+      "rust_speedup_wall": 12.09,
+      "rust_speedup_engine": 10.47
+    },
+    "self: scrawl/": {
+      "python": {
+        "wall_ms_median": 80.78,
+        "wall_ms_min": 79.19,
+        "engine_ms_median": 4.4,
+        "runs": 5
+      },
+      "rust": {
+        "wall_ms_median": 2.4,
+        "wall_ms_min": 2.38,
+        "engine_ms_median": 1.47,
+        "runs": 5
+      },
+      "rust_speedup_wall": 33.66,
+      "rust_speedup_engine": 2.99
+    }
+  },
+  "real_world": {
+    "CadenceGate": {
+      "path": "/workspace/CadenceGate",
+      "python": {
+        "summary": {
+          "files": 20,
+          "functions": 366,
+          "proven": 13,
+          "warnings": 19,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {
+            "CLEAN-COMPLEXITY": 14,
+            "RS-TAINT-PANIC": 13,
+            "SC-SHADOWED-BRANCH": 3,
+            "SC-UNREACHABLE": 2
+          }
+        },
+        "timing": {
+          "wall_ms_median": 436.9,
+          "wall_ms_min": 432.64,
+          "engine_ms_median": 351.05,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": [
+          "/workspace/CadenceGate/rust/tests/server.rs:44 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:45 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:46 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:61 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:77 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:80 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:155 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:156 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:158 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:204 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:219 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:247 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:283 RS-TAINT-PANIC"
+        ]
+      },
+      "rust": {
+        "summary": {
+          "files": 20,
+          "functions": 366,
+          "proven": 13,
+          "warnings": 19,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {
+            "CLEAN-COMPLEXITY": 14,
+            "RS-TAINT-PANIC": 13,
+            "SC-SHADOWED-BRANCH": 3,
+            "SC-UNREACHABLE": 2
+          }
+        },
+        "timing": {
+          "wall_ms_median": 35.91,
+          "wall_ms_min": 35.31,
+          "engine_ms_median": 34.22,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": [
+          "/workspace/CadenceGate/rust/tests/server.rs:44 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:45 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:46 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:61 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:77 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:80 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:155 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:156 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:158 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:204 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:219 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:247 RS-TAINT-PANIC",
+          "/workspace/CadenceGate/rust/tests/server.rs:283 RS-TAINT-PANIC"
+        ]
+      },
+      "python_rust_identical_findings": true
+    },
+    "self: code_cleaner/": {
+      "path": "code_cleaner",
+      "python": {
+        "summary": {
+          "files": 65,
+          "functions": 790,
+          "proven": 0,
+          "warnings": 171,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {
+            "CLEAN-COMPLEXITY": 163,
+            "CLEAN-LONG-FUNCTION": 7,
+            "PY-SWALLOWED-EXC": 1
+          }
+        },
+        "timing": {
+          "wall_ms_median": 1830.71,
+          "wall_ms_min": 1786.05,
+          "engine_ms_median": 1732.07,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": []
+      },
+      "rust": {
+        "summary": {
+          "files": 65,
+          "functions": 790,
+          "proven": 0,
+          "warnings": 171,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {
+            "CLEAN-COMPLEXITY": 163,
+            "CLEAN-LONG-FUNCTION": 7,
+            "PY-SWALLOWED-EXC": 1
+          }
+        },
+        "timing": {
+          "wall_ms_median": 197.45,
+          "wall_ms_min": 196.41,
+          "engine_ms_median": 194.74,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": []
+      },
+      "python_rust_identical_findings": true
+    },
+    "self: rust/src/": {
+      "path": "rust/src",
+      "python": {
+        "summary": {
+          "files": 13,
+          "functions": 393,
+          "proven": 4,
+          "warnings": 116,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {
+            "CLEAN-COMPLEXITY": 94,
+            "CLEAN-LONG-FUNCTION": 21,
+            "CLEAN-TODO": 1,
+            "RS-TAINT-INDEX": 3,
+            "RS-TAINT-PATH": 1
+          }
+        },
+        "timing": {
+          "wall_ms_median": 394.61,
+          "wall_ms_min": 393.3,
+          "engine_ms_median": 314.77,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": [
+          "rust/src/review.rs:155 RS-TAINT-INDEX",
+          "rust/src/review.rs:156 RS-TAINT-INDEX",
+          "rust/src/review.rs:192 RS-TAINT-INDEX",
+          "rust/src/verify.rs:735 RS-TAINT-PATH"
+        ]
+      },
+      "rust": {
+        "summary": {
+          "files": 13,
+          "functions": 393,
+          "proven": 4,
+          "warnings": 116,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {
+            "CLEAN-COMPLEXITY": 94,
+            "CLEAN-LONG-FUNCTION": 21,
+            "CLEAN-TODO": 1,
+            "RS-TAINT-INDEX": 3,
+            "RS-TAINT-PATH": 1
+          }
+        },
+        "timing": {
+          "wall_ms_median": 32.64,
+          "wall_ms_min": 31.74,
+          "engine_ms_median": 30.07,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": [
+          "rust/src/review.rs:155 RS-TAINT-INDEX",
+          "rust/src/review.rs:156 RS-TAINT-INDEX",
+          "rust/src/review.rs:192 RS-TAINT-INDEX",
+          "rust/src/verify.rs:735 RS-TAINT-PATH"
+        ]
+      },
+      "python_rust_identical_findings": true
+    },
+    "self: scrawl/": {
+      "path": "scrawl",
+      "python": {
+        "summary": {
+          "files": 5,
+          "functions": 5,
+          "proven": 0,
+          "warnings": 0,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {}
+        },
+        "timing": {
+          "wall_ms_median": 80.78,
+          "wall_ms_min": 79.19,
+          "engine_ms_median": 4.4,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": []
+      },
+      "rust": {
+        "summary": {
+          "files": 5,
+          "functions": 5,
+          "proven": 0,
+          "warnings": 0,
+          "suppressed": 0,
+          "filtered_by_diff": 0,
+          "by_rule": {}
+        },
+        "timing": {
+          "wall_ms_median": 2.4,
+          "wall_ms_min": 2.38,
+          "engine_ms_median": 1.47,
+          "runs": 5
+        },
+        "unbalanced_braces_rust_files": 0,
+        "proven_bugs": []
+      },
+      "python_rust_identical_findings": true
+    }
+  }
+}

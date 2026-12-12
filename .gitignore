@@ -33,3 +33,6 @@ fixed.py
 .vscode/
 *.swp
 .DS_Store
+
+# Rust build output
+rust/target/

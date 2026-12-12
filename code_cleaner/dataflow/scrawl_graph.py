@@ -130,6 +130,22 @@ class Program:
                 ins.args = (ins.args[0],) + tuple(resolved)
 
     def _instr(self, text: str, line: int) -> Instr:
+        ins = self._instr_raw(text, line)
+        regs = []
+        if ins.op == "cas":
+            regs = [ins.args[0], ins.args[1]]
+        elif ins.op in ("if", "loop", "yield", "load"):
+            regs = [ins.args[0]]
+        elif ins.op == "return" and ins.args[0] is not None:
+            regs = [ins.args[0]]
+        elif ins.op == "store":
+            regs = [ins.args[1]]
+        if any(r > 255 for r in regs):
+            self.exact = False      # the VM has R0..R255; rosetta rejects the program
+            return Instr("opaque", (), line, text)
+        return ins
+
+    def _instr_raw(self, text: str, line: int) -> Instr:
         m = RE_CAS.match(text)
         if m:
             return Instr("cas", (int(m.group(1)), int(m.group(2)), _int(m.group(3)), _int(m.group(4))), line, text)
@@ -335,7 +351,7 @@ def run_model(instrs: List[Instr], offset: int = 0) -> RunResult:
     n = len(instrs)
     while pc < n:
         ins = instrs[pc]
-        state = (pc, tuple(regs), tuple(stack))
+        state = hash((pc, tuple(regs), tuple(stack)))   # 64-bit digest keeps memory bounded
         if state in seen_states or res.steps >= MAX_STEPS:
             res.outcome = "nonterm"
             res.last_line = ins.line

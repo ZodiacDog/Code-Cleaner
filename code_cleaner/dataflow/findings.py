@@ -7,7 +7,7 @@ Co-author: Korg (AI assistant, Grok Bot)
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
 Free, open source and offline-first for every company and individual.
 
-The rule table below is mirrored exactly by rust/src/rules.rs; tests/test_parity_v2.py checks
+The rule table below is mirrored exactly by rust/src/findings.rs; tests/test_parity_v2.py checks
 that 'code-cleaner rules --format json' and 'code-cleaner-rs rules --format json' agree.
 
 Status ("Proof-First" reporting):

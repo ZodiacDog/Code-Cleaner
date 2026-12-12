@@ -7,7 +7,7 @@ Co-author: Korg (AI assistant, Grok Bot)
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
 Free, open source and offline-first for every company and individual.
 
-Pipeline (identical in the standalone Rust binary, rust/src/main.rs):
+Pipeline (identical in the standalone Rust binary, rust/src/hunt.rs):
   collect files (.py .rs .scrawl .rosetta) -> per-language deterministic analysis (dataflow/)
   -> cleaning checks -> inline suppressions + --changed-only filter (scrawl/bug_hunt_engine.scrawl)
   -> Proof-First status (verify/gate.py == scrawl/verify_gate.scrawl)

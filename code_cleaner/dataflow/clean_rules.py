@@ -9,7 +9,7 @@ Free, open source and offline-first for every company and individual.
 
 Complexity and length limits on every function, TODO/FIXME/XXX markers in comments and bracket
 balance. The Python lexer here (strings with prefixes, triple quotes, comments) is mirrored by
-rust/src/pylex.rs so both implementations see the same comments and brackets.
+rust/src/triage.rs so both implementations see the same comments and brackets.
 """
 
 from typing import List, Tuple
