@@ -50,14 +50,7 @@ pub fn is_ident_char(c: char) -> bool {
 }
 
 fn starts(code: &[char], i: usize, pat: &str) -> bool {
-    let mut k = i;
-    for p in pat.chars() {
-        if k >= code.len() || code[k] != p {
-            return false;
-        }
-        k += 1;
-    }
-    true
+    pat.chars().enumerate().all(|(o, p)| code.get(i + o) == Some(&p))
 }
 
 fn find_from(code: &[char], start: usize, pat: &str) -> Option<usize> {
@@ -1438,10 +1431,10 @@ fn analyze_fn(toks: &[Tok], f: &RustFn, file: &str) -> (Vec<Finding>, bool, i64,
             let op = toks[k + 1].text.as_str();
             if op == "=" {
                 let numeric = idents_text(toks, k + 2, end).contains(&"parse");
-                bind(&mut st, &[t.text.clone()], &info, t.line, numeric);
+                bind(&mut st, std::slice::from_ref(&t.text), &info, t.line, numeric);
             } else if info.is_some() && !st.vars.contains_key(&t.text) {
                 let numeric = st.numeric.get(&t.text).copied().unwrap_or(false);
-                bind(&mut st, &[t.text.clone()], &info, t.line, numeric);
+                bind(&mut st, std::slice::from_ref(&t.text), &info, t.line, numeric);
             }
             k = end;
             continue;

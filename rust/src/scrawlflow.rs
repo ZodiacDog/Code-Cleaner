@@ -688,8 +688,8 @@ impl Program {
         }
         let mut out: Vec<Input> = Vec::new();
         let mut seen: HashSet<Reg> = HashSet::new();
-        for idx in 0..pro {
-            if let Op::Cas { r, e, nv, .. } = self.instrs[idx].op {
+        for (idx, ins) in self.instrs.iter().enumerate().take(pro) {
+            if let Op::Cas { r, e, nv, .. } = ins.op {
                 if seen.contains(&r) {
                     continue;
                 }

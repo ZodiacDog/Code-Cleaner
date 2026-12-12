@@ -212,14 +212,7 @@ struct Lexer<'a> {
 
 impl Lexer<'_> {
     fn starts(&self, at: usize, s: &str) -> bool {
-        let mut k = at;
-        for ch in s.chars() {
-            if k >= self.c.len() || self.c[k] != ch {
-                return false;
-            }
-            k += 1;
-        }
-        true
+        s.chars().enumerate().all(|(o, ch)| self.c.get(at + o) == Some(&ch))
     }
 
     /// Scan a string literal whose opening quote is at self.i; prefix flags given. Returns
