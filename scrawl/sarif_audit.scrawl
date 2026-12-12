@@ -1,0 +1,50 @@
+# ═══════════════════════════════════════════════════════════════
+# Code Cleaner v2.0 · sarif_audit.scrawl - SARIF 2.1.0 result level of a finding · SCRAWL (ROSETTA v1.4.0)
+#
+# Code Cleaner v2.0 is built to actively HUNT BUGS in addition to
+# reviewing and cleaning code. Free, open source and offline-first
+# for every company and individual.
+#
+#   R1 = severity critical   R2 = severity high   R3 = severity medium
+#   (low and info set none of them)
+#   yields R10:  1 = "error"   2 = "warning"   3 = "note"
+# Same table as code_cleaner/report_v2.sarif_level and rust/src/report.rs.
+# This copy sets R3 (medium); it yields 2.
+#
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate
+# load). code_cleaner/verify/gate.py and rust/src/scrawlgate.rs render
+# that block and run this program on the rosetta 1.4.0 VM;
+# scrawl/run_scrawl_suite.py checks every input combination against
+# the Python and Rust implementations.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com · Pheba, Mississippi
+# Co-author: Korg (AI assistant, Grok Bot)
+# https://github.com/ZodiacDog/Code-Cleaner
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3 output=R10
+
+# @inputs-begin
+R9 = state.compare_and_swap(R3, expected=0, new=1)
+# @inputs-end
+
+if R1: goto error
+if R2: goto error
+if R3: goto warning else: goto note
+
+error:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+warning:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt
+
+note:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+yield R10
+halt

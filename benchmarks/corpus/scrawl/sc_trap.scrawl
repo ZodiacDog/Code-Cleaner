@@ -1,0 +1,21 @@
+# Code Cleaner v2.0 benchmark corpus (ML Innovations Research Lab; co-author Korg). Intentionally
+# buggy / tricky SCRAWL policies. A trailing BUG marker gives the ground truth.
+# The audit rule still uses the ROSETTA v1.1 three-operand compare-and-swap, which traps on the v1.3+ VM.
+# @policy inputs=R1,R2 output=R10 allow=1 deny=2 auth=R1
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+if R2: goto audit
+if R1: goto allow else: goto deny
+
+audit:
+R0 = state.compare_and_swap(R5, R6)  # BUG: SC-TRAP-PATH
+if R1: goto allow else: goto deny
+
+allow:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+deny:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt

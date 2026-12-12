@@ -1,0 +1,52 @@
+# ═══════════════════════════════════════════════════════════════
+# Code Cleaner v2.0 · verify_gate.scrawl - the Prove-or-Drop gate · SCRAWL (ROSETTA v1.4.0)
+#
+# Code Cleaner v2.0 is built to actively HUNT BUGS in addition to
+# reviewing and cleaning code. Free, open source and offline-first
+# for every company and individual.
+#
+# Decides the status of every finding:
+#   R1 = complete taint path (static proof)   R2 = reproducer executed and confirmed
+#   R3 = proposed by the AI reviewer
+#   yields R10:  1 = Proven Bug   2 = Static Warning   3 = Dropped
+# Precedence: reproduced -> proven; AI without proof -> dropped;
+# static taint path -> proven; anything else -> warning.
+# This copy sets R1 = 1 (a static taint path); it yields 1.
+#
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate
+# load). code_cleaner/verify/gate.py and rust/src/scrawlgate.rs render
+# that block and run this program on the rosetta 1.4.0 VM;
+# scrawl/run_scrawl_suite.py checks every input combination against
+# the Python and Rust implementations.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com · Pheba, Mississippi
+# Co-author: Korg (AI assistant, Grok Bot)
+# https://github.com/ZodiacDog/Code-Cleaner
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3 output=R10 allow=1 deny=2,3 auth=R1,R2
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+# @inputs-end
+
+if R2: goto proven
+if R3: goto dropped
+if R1: goto proven else: goto warning
+
+proven:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+warning:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt
+
+dropped:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+yield R10
+halt

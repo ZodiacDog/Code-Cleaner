@@ -19,8 +19,8 @@ of a security finding on the same line; context such as literal-only arguments c
 |---|---|---|---|---|---|
 | `ai-debug-print` | LOW | logic | all | Leftover debug print | `code_cleaner/core/ai_checks.py:758 (+1)` |
 | `ai-debugger` | MEDIUM | logic | all | Debugger call left in code: {name}() · Debugger module imported: {a.name} · Debugger left in code: {dbg[1]} | `code_cleaner/core/ai_checks.py:737 (+2)` |
-| `ai-hallucinated-attribute` | HIGH | logic | all | '{a.name}' does not exist in module '{node.module}' (ImportError at runtime; possible hallucinated API) · '{cur.id}.{miss}' does not exist in module '{alias[cur.id]}' (AttributeError at runtime; possible hallucinated API) · '{var}.{attr}' does not exist in Node's '{mod}' module (possible hallucinated API) | `code_cleaner/core/ai_checks.py:1031 (+2)` |
-| `ai-hallucinated-import` | HIGH / MEDIUM | logic | all | Import '{mod}' is not in the standard library, not installed, not a local module and not declared in the project's dependencies (possible hallucinated package) · Import '{mod}' is not in the standard library or installed packages (possible hallucinated package) · Package '{pkg}' is not a Node built-in and not declared in package.json (possible hallucinated package) | `code_cleaner/core/ai_checks.py:1013 (+2)` |
+| `ai-hallucinated-attribute` | HIGH | logic | all | '{a.name}' does not exist in module '{node.module}' (ImportError at runtime; possible hallucinated API) · '{cur.id}.{miss}' does not exist in module '{alias[cur.id]}' (AttributeError at runtime; possible hallucinated API) · '{var}.{attr}' does not exist in Node's '{mod}' module (possible hallucinated API) | `code_cleaner/core/ai_checks.py:1047 (+2)` |
+| `ai-hallucinated-import` | HIGH / MEDIUM | logic | all | Import '{mod}' is not in the standard library, not installed, not a local module and not declared in the project's dependencies (possible hallucinated package) · Import '{mod}' is not in the standard library or installed packages (possible hallucinated package) · Package '{pkg}' is not a Node built-in and not declared in package.json (possible hallucinated package) | `code_cleaner/core/ai_checks.py:1029 (+2)` |
 | `ai-high-entropy-secret` | MEDIUM | security | all | Possible hardcoded secret in '{name.split('.')[-1]}' (high-entropy string) | `code_cleaner/core/ai_checks.py:179` |
 | `ai-not-implemented` | MEDIUM | logic | all | Function '{fn.name}' is not implemented (raises NotImplementedError) · Not-implemented stub left in code | `code_cleaner/core/ai_checks.py:648 (+1)` |
 | `ai-placeholder-text` | MEDIUM | logic | all | Placeholder left in code: '{m.group(0)[:40]}' | `code_cleaner/core/ai_checks.py:108 (+1)` |
@@ -130,15 +130,15 @@ of a security finding on the same line; context such as literal-only arguments c
 | `rb-n-plus-one` | INFO | performance | Ruby | Potential N+1 query | `code_cleaner/languages/ruby_analyzer.py:149` |
 | `rb-semicolon` | INFO | syntax | Ruby | Avoid semicolons in Ruby | `code_cleaner/languages/ruby_analyzer.py:61` |
 | `rb-unless-else` | INFO | logic | Ruby | unless with else is confusing - use if | `code_cleaner/languages/ruby_analyzer.py:122` |
-| `rs-derive-debug` | INFO | architecture | Rust | Struct '{s['name']}' without derives | `code_cleaner/languages/rust_analyzer.py:207` |
-| `rs-env-var` | INFO | security | Rust | Environment variable access - validate value | `code_cleaner/languages/rust_analyzer.py:184` |
-| `rs-expect` | INFO | logic | Rust | expect() panics on error - consider alternatives | `code_cleaner/languages/rust_analyzer.py:108` |
-| `rs-filter-collect` | INFO | performance | Rust | filter().map() - consider filter_map | `code_cleaner/languages/rust_analyzer.py:147` |
-| `rs-impl-generics` | INFO | architecture | Rust | Multiple generic parameters - consider trait bounds | `code_cleaner/languages/rust_analyzer.py:221` |
-| `rs-lifetime` | INFO | architecture | Rust | Function returning a reference - verify lifetime elision | `code_cleaner/languages/rust_analyzer.py:218` |
-| `rs-string-ops` | INFO | performance | Rust | String operations in loop - consider capacity | `code_cleaner/languages/rust_analyzer.py:144` |
-| `rs-tuple` | INFO | architecture | Rust | Large tuple type - consider struct instead | `code_cleaner/languages/rust_analyzer.py:212` |
-| `rs-with-capacity` | INFO | performance | Rust | Vec::new() followed by pushes - consider with_capacity() | `code_cleaner/languages/rust_analyzer.py:141` |
+| `rs-derive-debug` | INFO | architecture | Rust | Struct '{s['name']}' without derives | `code_cleaner/languages/rust_analyzer.py:210` |
+| `rs-env-var` | INFO | security | Rust | Environment variable access - validate value | `code_cleaner/languages/rust_analyzer.py:187` |
+| `rs-expect` | INFO | logic | Rust | expect() panics on error - consider alternatives | `code_cleaner/languages/rust_analyzer.py:111` |
+| `rs-filter-collect` | INFO | performance | Rust | filter().map() - consider filter_map | `code_cleaner/languages/rust_analyzer.py:150` |
+| `rs-impl-generics` | INFO | architecture | Rust | Multiple generic parameters - consider trait bounds | `code_cleaner/languages/rust_analyzer.py:224` |
+| `rs-lifetime` | INFO | architecture | Rust | Function returning a reference - verify lifetime elision | `code_cleaner/languages/rust_analyzer.py:221` |
+| `rs-string-ops` | INFO | performance | Rust | String operations in loop - consider capacity | `code_cleaner/languages/rust_analyzer.py:147` |
+| `rs-tuple` | INFO | architecture | Rust | Large tuple type - consider struct instead | `code_cleaner/languages/rust_analyzer.py:215` |
+| `rs-with-capacity` | INFO | performance | Rust | Vec::new() followed by pushes - consider with_capacity() | `code_cleaner/languages/rust_analyzer.py:144` |
 | `scrawl-idiom-available` | INFO | performance | SCRAWL | Sequence matches the SCRAWL Idioms 1.0 '{name}' ({full} B frame, {packed} B as LEX_CALL) | `code_cleaner/languages/scrawl_analyzer.py:310` |
 | `scrawl-missing-halt` | INFO | architecture | SCRAWL | Program does not end with halt | `code_cleaner/languages/scrawl_analyzer.py:390` |
 | `scrawl-missing-header` | INFO | architecture | SCRAWL | Program has no header comment | `code_cleaner/languages/scrawl_analyzer.py:394` |
@@ -180,14 +180,14 @@ of a security finding on the same line; context such as literal-only arguments c
 | `architecture/naked-return-with-named-return-values-in-a-long-function` | LOW | architecture | Go | Naked return with named return values in a long function | `code_cleaner/languages/go_analyzer.py:235` |
 | `architecture/procedure-modifies-data-without-error-handling` | LOW | architecture | SQL | Procedure modifies data without error handling | `code_cleaner/languages/sql_analyzer.py:312` |
 | `architecture/public-method-missing-documentation` | LOW | architecture | Ruby | Public method '{m['name']}' missing documentation | `code_cleaner/languages/ruby_analyzer.py:242` |
-| `architecture/result-with-error-type-use-specific-error` | MEDIUM | architecture | Rust | Result with () error type - use specific error | `code_cleaner/languages/rust_analyzer.py:215` |
+| `architecture/result-with-error-type-use-specific-error` | MEDIUM | architecture | Rust | Result with () error type - use specific error | `code_cleaner/languages/rust_analyzer.py:218` |
 | `architecture/struct-has-many-fields` | MEDIUM | architecture | Go | Struct '{s['name']}' has many fields ({s['fields']}) | `code_cleaner/languages/go_analyzer.py:214` |
 | `architecture/table-missing-primary-key-constraint` | MEDIUM | architecture | SQL | Table missing PRIMARY KEY constraint | `code_cleaner/languages/sql_analyzer.py:295` |
 | `architecture/transaction-started-but-no-commit-found` | HIGH | architecture | SQL | Transaction started but no COMMIT found | `code_cleaner/languages/sql_analyzer.py:321` |
 | `architecture/transaction-without-error-rollback-handling` | MEDIUM | architecture | SQL | Transaction without error rollback handling | `code_cleaner/languages/sql_analyzer.py:326` |
 | `logic/assignment-inside-condition-did-you-mean` | MEDIUM | logic | C++ | Assignment inside condition - did you mean ==? | `code_cleaner/languages/cpp_analyzer.py:83` |
 | `logic/avoid-async-void-use-async-task` | HIGH | logic | C# | Avoid async void - use async Task | `code_cleaner/languages/csharp_analyzer.py:92` |
-| `logic/avoid-unwrap-use-proper-error-handling` | MEDIUM | logic | Rust | Avoid unwrap() - use proper error handling | `code_cleaner/languages/rust_analyzer.py:104` |
+| `logic/avoid-unwrap-use-proper-error-handling` | MEDIUM | logic | Rust | Avoid unwrap() - use proper error handling | `code_cleaner/languages/rust_analyzer.py:107` |
 | `logic/bare-clause-catches-all-exceptions` | MEDIUM | logic | Python | Bare 'except' clause catches all exceptions | `code_cleaner/languages/python_analyzer.py:143` |
 | `logic/catching-all-exceptions-be-more-specific` | MEDIUM | logic | C++ | Catching all exceptions - be more specific | `code_cleaner/languages/cpp_analyzer.py:78` |
 | `logic/catching-generic-exception-be-more-specific` | MEDIUM | logic | C#, Java | Catching generic Exception - be more specific | `code_cleaner/languages/csharp_analyzer.py:84 (+1)` |
@@ -204,7 +204,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `logic/global-variable-usage-avoid-if-possible` | MEDIUM | logic | Ruby | Global variable usage - avoid if possible | `code_cleaner/languages/ruby_analyzer.py:114` |
 | `logic/goroutine-without-synchronization` | MEDIUM | logic | Go | Goroutine without synchronization | `code_cleaner/languages/go_analyzer.py:125` |
 | `logic/image-missing-alt-attribute` | MEDIUM | logic | HTML | Image missing alt attribute (accessibility) | `code_cleaner/languages/html_analyzer.py:68` |
-| `logic/infinite-loop-without-break-or-return` | MEDIUM | logic | Rust | Infinite loop without break or return | `code_cleaner/languages/rust_analyzer.py:118` |
+| `logic/infinite-loop-without-break-or-return` | MEDIUM | logic | Rust | Infinite loop without break or return | `code_cleaner/languages/rust_analyzer.py:121` |
 | `logic/input-without-associated-label` | LOW | logic | HTML | Input without associated label (accessibility) | `code_cleaner/languages/html_analyzer.py:80` |
 | `logic/missing-character-encoding-declaration` | LOW | logic | HTML | Missing character encoding declaration | `code_cleaner/languages/html_analyzer.py:94` |
 | `logic/missing-in` | LOW | logic | HTML | Missing <title> in <head> | `code_cleaner/languages/html_analyzer.py:90` |
@@ -213,19 +213,19 @@ of a security finding on the same line; context such as literal-only arguments c
 | `logic/modifier-silently-swallows-errors` | MEDIUM | logic | Ruby | 'rescue nil' modifier silently swallows errors | `code_cleaner/languages/ruby_analyzer.py:98` |
 | `logic/multiple-tags-should-be-one-per-page` | LOW | logic | HTML | Multiple <h1> tags ({len(h1)}) - should be one per page | `code_cleaner/languages/html_analyzer.py:105` |
 | `logic/not-in-returns-no-rows-if-the-subquery-yields-a-null` | MEDIUM | logic | SQL | NOT IN (subquery) returns no rows if the subquery yields a NULL | `code_cleaner/languages/sql_analyzer.py:142` |
-| `logic/panic-in-library-code-return-result-instead` | LOW | logic | Rust | panic!() in library code - return Result instead | `code_cleaner/languages/rust_analyzer.py:111` |
+| `logic/panic-in-library-code-return-result-instead` | LOW | logic | Rust | panic!() in library code - return Result instead | `code_cleaner/languages/rust_analyzer.py:114` |
 | `logic/panic-should-be-avoided-in-library-code` | LOW | logic | Go | panic() should be avoided in library code | `code_cleaner/languages/go_analyzer.py:112` |
 | `logic/rescue-exception-catches-system-exits-and-interrupts` | HIGH | logic | Ruby | rescue Exception catches system exits and interrupts | `code_cleaner/languages/ruby_analyzer.py:94` |
 | `logic/rescue-without-exception-class-is-too-broad` | LOW | logic | Ruby | rescue without exception class is too broad | `code_cleaner/languages/ruby_analyzer.py:90` |
 | `logic/string-compared-with-use-equals` | MEDIUM | logic | Java | String compared with ==/!= - use .equals() | `code_cleaner/languages/java_analyzer.py:105` |
 | `logic/system-out-err-printing-use-a-logging-framework` | LOW | logic | Java | System.out/err printing - use a logging framework | `code_cleaner/languages/java_analyzer.py:97` |
-| `logic/unimplemented-todo-should-be-replaced-before-release` | MEDIUM | logic | Rust | unimplemented!/todo! should be replaced before release | `code_cleaner/languages/rust_analyzer.py:114` |
+| `logic/unimplemented-todo-should-be-replaced-before-release` | MEDIUM | logic | Rust | unimplemented!/todo! should be replaced before release | `code_cleaner/languages/rust_analyzer.py:117` |
 | `logic/unreachable-code-after-*-statement` | HIGH | logic | Python | Unreachable code after {kind} statement | `code_cleaner/languages/python_analyzer.py:158` |
 | `logic/use-is-null-is-not-null-instead-of-null` | HIGH | logic | SQL, tree-sitter langs | Use IS NULL / IS NOT NULL instead of = NULL | `code_cleaner/core/ts_rules.py:257 (+1)` |
 | `logic/use-strict-equality-instead-of` | MEDIUM | logic | JavaScript, TypeScript | Use strict equality (===/!==) instead of ==/!= | `code_cleaner/languages/javascript_analyzer.py:108` |
 | `logic/variable-assigned-but-never-used` | LOW | logic | Python | Variable '{var}' assigned but never used | `code_cleaner/languages/python_analyzer.py:193` |
 | `performance/boxing-detected-avoid-object-for-value-types` | LOW | performance | C# | Boxing detected - avoid object for value types | `code_cleaner/languages/csharp_analyzer.py:114` |
-| `performance/clone-in-loop-expensive-operation` | LOW | performance | Rust | clone() in loop - expensive operation | `code_cleaner/languages/rust_analyzer.py:130` |
+| `performance/clone-in-loop-expensive-operation` | LOW | performance | Rust | clone() in loop - expensive operation | `code_cleaner/languages/rust_analyzer.py:133` |
 | `performance/deep-nesting-of-subqueries` | MEDIUM | performance | SQL | Deep nesting of subqueries (depth {best}) | `code_cleaner/languages/sql_analyzer.py:218` |
 | `performance/dom-query-in-loop-cache-the-element` | MEDIUM | performance | JavaScript, TypeScript | DOM query in loop - cache the element | `code_cleaner/languages/javascript_analyzer.py:140` |
 | `performance/function-*-on-a-column-in-where-prevents-index-usage` | MEDIUM | performance | SQL | Function {fm.group(1)}() on a column in WHERE prevents index usage | `code_cleaner/languages/sql_analyzer.py:189` |
@@ -233,7 +233,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `performance/pass-by-value-of-consider-const-reference` | LOW | performance | C++ | Pass by value of '{p}' - consider const reference | `code_cleaner/languages/cpp_analyzer.py:97` |
 | `performance/pattern-compilation-in-loop` | MEDIUM | performance | Java | Pattern compilation in loop | `code_cleaner/languages/java_analyzer.py:125` |
 | `performance/potential-cartesian-join-comma-joined-tables-without-where` | HIGH | performance | SQL, tree-sitter langs | Potential cartesian join - comma-joined tables without WHERE | `code_cleaner/core/ts_rules.py:247 (+1)` |
-| `performance/redundant-to-string-calls` | LOW | performance | Rust | Redundant to_string() calls | `code_cleaner/languages/rust_analyzer.py:134` |
+| `performance/redundant-to-string-calls` | LOW | performance | Rust | Redundant to_string() calls | `code_cleaner/languages/rust_analyzer.py:137` |
 | `performance/redundant-type-conversion` | LOW | performance | Go | Redundant type conversion | `code_cleaner/languages/go_analyzer.py:151` |
 | `performance/statement-function-mutates-module-state` | LOW | performance | Python | 'global' statement - function mutates module state | `code_cleaner/languages/python_analyzer.py:244` |
 | `performance/string-concatenation-in-loop-use-instead-of` | MEDIUM | performance | Ruby | String concatenation in loop - use << instead of += | `code_cleaner/languages/ruby_analyzer.py:145` |
@@ -244,10 +244,10 @@ of a security finding on the same line; context such as literal-only arguments c
 | `performance/synchronous-script-in-blocks-rendering` | LOW | performance | HTML | Synchronous script in <head> blocks rendering | `code_cleaner/languages/html_analyzer.py:129` |
 | `performance/use-flat-map-instead-of-map-flatten` | LOW | performance | Ruby | Use flat_map instead of map.flatten | `code_cleaner/languages/ruby_analyzer.py:134` |
 | `performance/use-reverse-each-instead-of-reverse-each` | LOW | performance | Ruby | Use reverse_each instead of reverse.each | `code_cleaner/languages/ruby_analyzer.py:152` |
-| `performance/wrapping-in-some-then-immediately-unwrapping` | LOW | performance | Rust | Wrapping in Some() then immediately unwrapping | `code_cleaner/languages/rust_analyzer.py:150` |
+| `performance/wrapping-in-some-then-immediately-unwrapping` | LOW | performance | Rust | Wrapping in Some() then immediately unwrapping | `code_cleaner/languages/rust_analyzer.py:153` |
 | `security/buffer-overflow-risk` | HIGH | security | C++ | Buffer overflow risk: strcpy() - use strncpy/strlcpy or std::string · Buffer overflow risk: strcat() - use strncat/strlcat or std::string | `code_cleaner/languages/cpp_analyzer.py:26 (+1)` |
 | `security/command-execution-detected` | CRITICAL / HIGH / MEDIUM | security | Go | Command execution detected | `code_cleaner/languages/go_analyzer.py:171` |
-| `security/command-execution-validate-inputs` | HIGH / MEDIUM | security | Rust | Command execution - validate inputs | `code_cleaner/languages/rust_analyzer.py:175` |
+| `security/command-execution-validate-inputs` | HIGH / MEDIUM | security | Rust | Command execution - validate inputs | `code_cleaner/languages/rust_analyzer.py:178` |
 | `security/command-execution-via-*` | CRITICAL / HIGH / MEDIUM | security | Java | Command execution via {name} | `code_cleaner/languages/java_analyzer.py:155` |
 | `security/command-execution-with-*` | CRITICAL / MEDIUM | security | Ruby | Command execution with {call} | `code_cleaner/languages/ruby_analyzer.py:178` |
 | `security/command-execution-with-*-injection-risk` | CRITICAL / MEDIUM | security | Ruby | Command execution with {call} - injection risk | `code_cleaner/languages/ruby_analyzer.py:178` |
@@ -261,8 +261,8 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/dynamic-import-detected` | HIGH | security | Python | Dynamic import detected | `code_cleaner/languages/python_analyzer.py:25` |
 | `security/dynamic-sql-built-by-concatenation-and-executed-sql-injectio` | CRITICAL | security | SQL | Dynamic SQL built by concatenation and executed - SQL injection risk | `code_cleaner/languages/sql_analyzer.py:238` |
 | `security/eval-is-extremely-dangerous` | CRITICAL / HIGH | security | Ruby | eval() is extremely dangerous | `code_cleaner/languages/ruby_analyzer.py:169` |
-| `security/ffi-boundary-ensure-safety-invariants` | LOW | security | Rust | FFI boundary - ensure safety invariants | `code_cleaner/languages/rust_analyzer.py:181` |
-| `security/file-operation-with-unwrap-handle-errors-properly` | LOW | security | Rust | File operation with unwrap() - handle errors properly | `code_cleaner/languages/rust_analyzer.py:187` |
+| `security/ffi-boundary-ensure-safety-invariants` | LOW | security | Rust | FFI boundary - ensure safety invariants | `code_cleaner/languages/rust_analyzer.py:184` |
+| `security/file-operation-with-unwrap-handle-errors-properly` | LOW | security | Rust | File operation with unwrap() - handle errors properly | `code_cleaner/languages/rust_analyzer.py:190` |
 | `security/file-path-built-by-concatenation-path-traversal-risk` | MEDIUM | security | Java | File path built by concatenation - path traversal risk | `code_cleaner/languages/java_analyzer.py:27` |
 | `security/format-string-vulnerability-non-literal-format-string` | HIGH | security | C++ | Format string vulnerability - non-literal format string | `code_cleaner/languages/cpp_analyzer.py:124` |
 | `security/gets-cannot-be-used-safely-use-fgets` | CRITICAL | security | C++ | gets() cannot be used safely - use fgets() | `code_cleaner/languages/cpp_analyzer.py:25` |
@@ -289,28 +289,28 @@ of a security finding on the same line; context such as literal-only arguments c
 | `security/potential-sql-injection-query-built-from-dynamic-string` | CRITICAL / HIGH | security | Python | Potential SQL injection - query built from dynamic string | `code_cleaner/languages/python_analyzer.py:316` |
 | `security/potential-xss` | HIGH | security | JavaScript, TypeScript | Potential XSS (dangerouslySetInnerHTML) | `code_cleaner/languages/javascript_analyzer.py:28` |
 | `security/process-execution` | CRITICAL / HIGH | security | C# | Process execution (Process.Start) | `code_cleaner/languages/csharp_analyzer.py:137` |
-| `security/raw-pointer-usage-requires-unsafe` | MEDIUM | security | Rust | Raw pointer usage - requires unsafe | `code_cleaner/languages/rust_analyzer.py:168` |
+| `security/raw-pointer-usage-requires-unsafe` | MEDIUM | security | Rust | Raw pointer usage - requires unsafe | `code_cleaner/languages/rust_analyzer.py:171` |
 | `security/rendering-user-input-xss-path-traversal-risk` | HIGH | security | Ruby | Rendering user input - XSS/path traversal risk | `code_cleaner/languages/ruby_analyzer.py:200` |
 | `security/scanf-without-width-buffer-overflow-risk` | MEDIUM | security | C++ | scanf("%s") without width - buffer overflow risk | `code_cleaner/languages/cpp_analyzer.py:29` |
 | `security/script-loaded-over-plain-http` | MEDIUM | security | HTML | Script loaded over plain HTTP | `code_cleaner/languages/html_analyzer.py:159` |
 | `security/sensitive-data-in-web-storage` | MEDIUM | security | JavaScript, TypeScript | Sensitive data in Web Storage (unencrypted, readable by any script) | `code_cleaner/languages/javascript_analyzer.py:179` |
 | `security/shell-command-execution` | CRITICAL / HIGH | security | C++, JavaScript, TypeScript | Shell command execution ({m.group(1)}) · Shell command execution | `code_cleaner/languages/cpp_analyzer.py:136 (+1)` |
-| `security/shell-command-execution-injection-risk` | HIGH / MEDIUM | security | Rust | Shell command execution - injection risk | `code_cleaner/languages/rust_analyzer.py:175` |
+| `security/shell-command-execution-injection-risk` | HIGH / MEDIUM | security | Rust | Shell command execution - injection risk | `code_cleaner/languages/rust_analyzer.py:178` |
 | `security/shelve-uses-pickle-unsafe-for-untrusted-data` | MEDIUM | security | Python | shelve uses pickle - unsafe for untrusted data | `code_cleaner/languages/python_analyzer.py:30` |
 | `security/sp-executesql-on-a-concatenated-string-without-parameters` | HIGH | security | SQL | sp_executesql on a concatenated string without parameters | `code_cleaner/languages/sql_analyzer.py:244` |
 | `security/sql-injection-risk-in-query` | CRITICAL | security | Ruby | SQL injection risk in query | `code_cleaner/languages/ruby_analyzer.py:184` |
 | `security/sql-injection-risk-query-built-with-concatenation-sprintf` | CRITICAL / HIGH | security | Go | SQL injection risk - query built with concatenation/Sprintf | `code_cleaner/languages/go_analyzer.py:188` |
-| `security/sql-injection-risk-query-built-with-format` | CRITICAL / HIGH | security | Rust | SQL injection risk - query built with format! | `code_cleaner/languages/rust_analyzer.py:192` |
+| `security/sql-injection-risk-query-built-with-format` | CRITICAL / HIGH | security | Rust | SQL injection risk - query built with format! | `code_cleaner/languages/rust_analyzer.py:195` |
 | `security/sql-injection-risk-use-parameters` | CRITICAL / HIGH | security | C#, tree-sitter langs | SQL injection risk - use parameters | `code_cleaner/core/ts_rules.py:199 (+1)` |
 | `security/sql-injection-risk-use-preparedstatement-with-parameters` | CRITICAL / HIGH | security | Java | SQL injection risk - use PreparedStatement with parameters | `code_cleaner/languages/java_analyzer.py:164` |
 | `security/string-passed-to-*-is-evaluated-as-code` | MEDIUM | security | JavaScript, TypeScript | String passed to {STRING_TIMER.search(line).group(1)}() is evaluated as code | `code_cleaner/languages/javascript_analyzer.py:175` |
 | `security/system-random-is-not-cryptographically-secure-use-randomnumb` | LOW | security | C# | System.Random is not cryptographically secure - use RandomNumberGenerator for security | `code_cleaner/languages/csharp_analyzer.py:28` |
 | `security/target-without-rel` | LOW | security | HTML | target='_blank' without rel='noopener' (security risk) | `code_cleaner/languages/html_analyzer.py:152` |
 | `security/tls-certificate-verification-disabled` | HIGH | security | Go | TLS certificate verification disabled | `code_cleaner/languages/go_analyzer.py:175` |
-| `security/transmute-is-extremely-dangerous-type-safety-bypassed` | HIGH | security | Rust | transmute is extremely dangerous - type safety bypassed | `code_cleaner/languages/rust_analyzer.py:165` |
+| `security/transmute-is-extremely-dangerous-type-safety-bypassed` | HIGH | security | Rust | transmute is extremely dangerous - type safety bypassed | `code_cleaner/languages/rust_analyzer.py:168` |
 | `security/unbounded-sprintf-use-snprintf` | MEDIUM | security | C++ | Unbounded sprintf - use snprintf | `code_cleaner/languages/cpp_analyzer.py:28` |
 | `security/unencrypted-database-connection` | HIGH | security | SQL | Unencrypted database connection | `code_cleaner/languages/sql_analyzer.py:267` |
-| `security/unsafe-block-detected-bypasses-rust-s-safety-guarantees` | HIGH | security | Rust | unsafe block detected - bypasses Rust's safety guarantees | `code_cleaner/languages/rust_analyzer.py:161` |
+| `security/unsafe-block-detected-bypasses-rust-s-safety-guarantees` | HIGH | security | Rust | unsafe block detected - bypasses Rust's safety guarantees | `code_cleaner/languages/rust_analyzer.py:164` |
 | `security/unsafe-deserialization` | HIGH | security | C#, Java, Python | Unsafe deserialization (insecure formatter) · Unsafe deserialization · Unsafe deserialization (pickle) (+1 variants) | `code_cleaner/languages/csharp_analyzer.py:24 (+5)` |
 | `security/unsafe-document-write` | HIGH | security | JavaScript, TypeScript | Unsafe document.write() | `code_cleaner/languages/javascript_analyzer.py:27` |
 | `security/unsafe-json-deserialization` | HIGH | security | C# | Unsafe JSON deserialization (TypeNameHandling) | `code_cleaner/languages/csharp_analyzer.py:26` |
@@ -325,7 +325,7 @@ of a security finding on the same line; context such as literal-only arguments c
 | `syntax/*-block-missing` | HIGH | syntax | Ruby | {tree['unclosed']} block(s) missing 'end' (likely syntax error) | `code_cleaner/languages/ruby_analyzer.py:51` |
 | `syntax/avoid-select-specify-columns-explicitly` | MEDIUM | syntax | SQL, tree-sitter langs | Avoid SELECT * - specify columns explicitly | `code_cleaner/core/ts_rules.py:270 (+1)` |
 | `syntax/closing-without-matching-opening-tag` | LOW | syntax | HTML | Closing </{el['tag']}> without matching opening tag | `code_cleaner/languages/html_analyzer.py:52` |
-| `syntax/constant-should-be-screaming-snake-case` | LOW | syntax | Rust | Constant should be SCREAMING_SNAKE_CASE | `code_cleaner/languages/rust_analyzer.py:84` |
+| `syntax/constant-should-be-screaming-snake-case` | LOW | syntax | Rust | Constant should be SCREAMING_SNAKE_CASE | `code_cleaner/languages/rust_analyzer.py:87` |
 | `syntax/deprecated-tag` | LOW | syntax | HTML | Deprecated <{el['tag']}> tag | `code_cleaner/languages/html_analyzer.py:58` |
 | `syntax/esprima-could-not-parse-this-file` | CRITICAL / LOW | syntax | JavaScript, TypeScript | esprima could not parse this file (it supports up to ES2017): {tree['parse_error']} | `code_cleaner/languages/javascript_analyzer.py:66` |
 | `syntax/exported-*-should-have-comment` | LOW | syntax | Go | Exported {m.group(1)} '{m.group(2)}' should have comment | `code_cleaner/languages/go_analyzer.py:69` |
@@ -336,17 +336,17 @@ of a security finding on the same line; context such as literal-only arguments c
 | `syntax/missing-root-element` | LOW | syntax | HTML | Missing <html> root element | `code_cleaner/languages/html_analyzer.py:45` |
 | `syntax/missing-section` | LOW | syntax | HTML | Missing <head> section · Missing <body> section | `code_cleaner/languages/html_analyzer.py:45` |
 | `syntax/mixed-tabs-and-spaces-in-indentation` | MEDIUM | syntax | Python | Mixed tabs and spaces in indentation | `code_cleaner/languages/python_analyzer.py:126` |
-| `syntax/public-item-missing-documentation` | LOW | syntax | Rust | Public item missing documentation | `code_cleaner/languages/rust_analyzer.py:89` |
+| `syntax/public-item-missing-documentation` | LOW | syntax | Rust | Public item missing documentation | `code_cleaner/languages/rust_analyzer.py:92` |
 | `syntax/reserved-word-used-as-column-name` | MEDIUM | syntax | SQL | Reserved word '{first.group(1)}' used as column name | `code_cleaner/languages/sql_analyzer.py:100` |
 | `syntax/reserved-word-used-as-identifier` | MEDIUM | syntax | SQL | Reserved word '{m.group(1)}' used as identifier | `code_cleaner/languages/sql_analyzer.py:83` |
-| `syntax/struct-name-should-be-pascalcase` | LOW | syntax | Rust | Struct name should be PascalCase | `code_cleaner/languages/rust_analyzer.py:80` |
+| `syntax/struct-name-should-be-pascalcase` | LOW | syntax | Rust | Struct name should be PascalCase | `code_cleaner/languages/rust_analyzer.py:83` |
 | `syntax/syntax-error` | CRITICAL / HIGH / LOW | syntax | Java, JavaScript, TypeScript, Python | Syntax error: {tree['parse_error']} · Syntax error: {tree['error']} | `code_cleaner/languages/java_analyzer.py:53 (+2)` |
 | `syntax/unbalanced-braces` | HIGH | syntax | Rust | Unbalanced braces (likely syntax error) | `code_cleaner/languages/rust_analyzer.py:47` |
 | `syntax/unbalanced-braces-brackets-parentheses` | HIGH | syntax | C#, C++, Java, JavaScript, TypeScript | Unbalanced braces/brackets/parentheses (likely syntax error) | `code_cleaner/languages/cpp_analyzer.py:51 (+3)` |
 | `syntax/unbalanced-braces-parentheses` | HIGH | syntax | Go | Unbalanced braces/parentheses (likely syntax error) | `code_cleaner/languages/go_analyzer.py:48` |
 | `syntax/unclosed-tag` | MEDIUM | syntax | HTML | Unclosed <{el['tag']}> tag | `code_cleaner/languages/html_analyzer.py:48` |
 | `syntax/unused-import` | MEDIUM | syntax | Go | Unused import: {imp['path']} | `code_cleaner/languages/go_analyzer.py:59` |
-| `syntax/unused-variable-prefix-with-if-intentional` | MEDIUM | syntax | Rust | Unused variable '{name}' - prefix with _ if intentional | `code_cleaner/languages/rust_analyzer.py:61` |
+| `syntax/unused-variable-prefix-with-if-intentional` | MEDIUM | syntax | Rust | Unused variable '{name}' - prefix with _ if intentional | `code_cleaner/languages/rust_analyzer.py:64` |
 | `syntax/use-or-instead-of` | LOW | syntax | JavaScript, TypeScript | Use 'let' or 'const' instead of 'var' | `code_cleaner/languages/javascript_analyzer.py:90` |
-| `syntax/variable-doesn-t-need-to-be-mutable` | LOW | syntax | Rust | Variable '{name}' doesn't need to be mutable | `code_cleaner/languages/rust_analyzer.py:74` |
+| `syntax/variable-doesn-t-need-to-be-mutable` | LOW | syntax | Rust | Variable '{name}' doesn't need to be mutable | `code_cleaner/languages/rust_analyzer.py:77` |
 

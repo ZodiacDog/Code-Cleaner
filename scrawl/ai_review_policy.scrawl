@@ -1,0 +1,59 @@
+# ═══════════════════════════════════════════════════════════════
+# Code Cleaner v2.0 · ai_review_policy.scrawl - opt-in AI deep review policy · SCRAWL (ROSETTA v1.4.0)
+#
+# Code Cleaner v2.0 is built to actively HUNT BUGS in addition to
+# reviewing and cleaning code. Free, open source and offline-first
+# for every company and individual.
+#
+#   R1 = --ai-review was given (opt-in)   R2 = slice is in the top-K triage set
+#   R3 = the proposal carries a reproducer R4 = the reproducer ran and confirmed the bug
+#   yields R10:  1 = Proven Bug   3 = Dropped   4 = never sent to a model
+# No opt-in or not top-K -> nothing leaves the machine. A proposal is
+# proven only by an executed, confirming reproducer (auth=R4 lets
+# Code Cleaner prove 'proven' is unreachable without one).
+# This copy: opted in, top-K, reproducer confirmed -> yields 1.
+#
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate
+# load). code_cleaner/verify/gate.py and rust/src/scrawlgate.rs render
+# that block and run this program on the rosetta 1.4.0 VM;
+# scrawl/run_scrawl_suite.py checks every input combination against
+# the Python and Rust implementations.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com · Pheba, Mississippi
+# Co-author: Korg (AI assistant, Grok Bot)
+# https://github.com/ZodiacDog/Code-Cleaner
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3,R4 output=R10 allow=1 deny=3,4 auth=R4
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R2, expected=0, new=1)
+R9 = state.compare_and_swap(R3, expected=0, new=1)
+R9 = state.compare_and_swap(R4, expected=0, new=1)
+# @inputs-end
+
+if R1: goto opted_in else: goto not_sent
+opted_in:
+if R2: goto sent else: goto not_sent
+sent:
+if R3: goto has_reproducer else: goto dropped
+has_reproducer:
+if R4: goto proven else: goto dropped
+
+proven:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+dropped:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+yield R10
+halt
+
+not_sent:
+R9 = state.compare_and_swap(R10, expected=0, new=4)
+yield R10
+halt

@@ -1,0 +1,18 @@
+# Code Cleaner v2.0 benchmark corpus (ML Innovations Research Lab; co-author Korg). Intentionally
+# buggy / tricky SCRAWL policies. A trailing BUG marker gives the ground truth.
+# A retry rule jumps back to itself without ever changing R2.
+# @policy inputs=R1,R2 output=R10 allow=1 deny=2 auth=R1
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+retry:
+if R2: goto retry  # BUG: SC-NONTERMINATION
+if R1: goto allow else: goto deny
+
+allow:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+deny:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt

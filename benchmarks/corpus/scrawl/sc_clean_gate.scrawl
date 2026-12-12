@@ -1,0 +1,30 @@
+# Code Cleaner v2.0 benchmark corpus (ML Innovations Research Lab; co-author Korg). Intentionally
+# buggy / tricky SCRAWL policies. A trailing BUG marker gives the ground truth.
+# CadenceGate v1 routing policy (github.com/ZodiacDog/CadenceGate, MIT) with a policy annotation.
+# R1 token ok, R2 PoW ok, R3 decoy path, R4 over the failure limit -> 1 fast path, 2 PoW pass, 3 tarpit, 4 challenge
+# @policy inputs=R1,R2,R3,R4 output=R10 allow=1,2 deny=3,4 auth=R1,R2
+R9 = state.compare_and_swap(R2, expected=0, new=1)
+if R3: goto tarpit
+if R4: goto tarpit
+if R1: goto fast_path
+if R2: goto pow_pass else: goto challenge
+
+fast_path:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+pow_pass:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt
+
+tarpit:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+yield R10
+halt
+
+challenge:
+R9 = state.compare_and_swap(R10, expected=0, new=4)
+yield R10
+halt

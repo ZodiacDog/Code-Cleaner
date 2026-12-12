@@ -265,6 +265,8 @@ def build_parser() -> argparse.ArgumentParser:
     scs.add_parser('toolchain', help='show whether the rosetta tool is installed, and how to install it')
     sc.set_defaults(func=cmd_scrawl)
 
+    from .cli_v2 import add_parsers as _add_v2
+    _add_v2(sub)
     v = sub.add_parser('version', help='print the version and optional components')
     v.set_defaults(func=cmd_version)
     return ap

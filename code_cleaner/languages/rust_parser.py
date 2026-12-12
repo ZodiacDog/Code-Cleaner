@@ -14,12 +14,6 @@ from ..core.textutils import strip_code, LineIndex, blocks_after, count_decision
 
 RUST_DECISIONS = re.compile(r'\b(?:if|while|for|loop)\b|=>|&&|\|\||\?(?=[\s;.)])')
 FN_RE = re.compile(r'^[ \t]*(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|async|unsafe|default)\s+|extern\s+"[^"]*"\s+)*fn\s+(?P<name>[A-Za-z_]\w*)', re.M)
-CHAR_LIT = re.compile(r"""b?'(?:\\(?:[nrt\\'"0]|x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]{1,6}\})|[^'\\\n])'""")
-RAW_STR = re.compile(r'b?r(?P<h>#*)"(?P<body>.*?)"(?P=h)', re.S)
-
-
-def _blank(s: str) -> str:
-    return re.sub(r'[^\n]', ' ', s)
 
 
 class RustParser(LanguageParser):
@@ -29,9 +23,15 @@ class RustParser(LanguageParser):
         super().__init__(Language.RUST)
 
     def parse(self, code: str) -> Any:
-        norm = RAW_STR.sub(lambda m: m.group(0)[:m.start('body') - m.start()] + _blank(m.group('body'))
-                           + m.group(0)[m.end('body') - m.start():], code)
-        norm = CHAR_LIT.sub(lambda m: "'" + ' ' * (len(m.group(0)) - 2) + "'", norm)
+        # v2.0: one left-to-right lexer decides where raw strings and char literals are, so a word
+        # that merely ends in 'r' ("stutter", "x-forwarded-for") can no longer open a raw string and
+        # '"' char literals can no longer unbalance the stripper (was: RAW_STR / CHAR_LIT regexes).
+        from ..dataflow.rust_cfg import normalize_for_v1, lex, format_idents
+        norm = normalize_for_v1(code)
+        inline_used = set()
+        for tok in lex(code)[0]:
+            if tok.kind == "str" and not tok.raw and "{" in tok.text:
+                inline_used.update(format_idents(tok.text))
         stripped = strip_code(norm, 'rust')
         with_strings = strip_code(norm, 'rust', keep_strings=True)
         idx = LineIndex(stripped)
@@ -41,7 +41,8 @@ class RustParser(LanguageParser):
         for b in blocks_after(stripped, re.compile(r'#\[(?:tokio::)?test\]\s*(?:async\s+)?fn\s+\w+'), idx):
             test_lines.update(range(b['start_line'], b['end_line'] + 1))
         return {'code': code, 'lines': code.split('\n'), 'stripped': stripped,
-                'with_strings': with_strings, 'index': idx, 'test_lines': test_lines}
+                'with_strings': with_strings, 'index': idx, 'test_lines': test_lines,
+                'inline_format_args': inline_used}
 
     def _regex_functions(self, tree: Any) -> List[Dict[str, Any]]:
         functions = []

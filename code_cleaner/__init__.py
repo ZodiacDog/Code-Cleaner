@@ -12,7 +12,7 @@ from .core.base import (
     Language, AnalysisResult, AnalyzerConfig, Issue, IssueSeverity, IssueCategory,
 )
 
-__version__ = '1.4.0'
+__version__ = '2.0.0'
 
 ATTRIBUTION = ("Code Cleaner was developed and created by ML Innovations Research Lab with the intention "
                "of eliminating the woes associated with garbage code.\n"

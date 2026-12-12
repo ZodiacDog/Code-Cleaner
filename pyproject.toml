@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "code-cleaner"
-version = "1.4.0"
+version = "2.0.0"
 description = "Code Cleaner was developed and created by ML Innovations Research Lab with the intention of eliminating the woes associated with garbage code. Multi-language static analyzer with taint tracking, AI-generated-code checks, SARIF output and an LLM fix loop."
 readme = "README.md"
 license = "Apache-2.0"
@@ -70,4 +70,4 @@ Issues = "https://github.com/ZodiacDog/Code-Cleaner/issues"
 Changelog = "https://github.com/ZodiacDog/Code-Cleaner/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-packages = ["code_cleaner", "code_cleaner.core", "code_cleaner.languages"]
+packages = ["code_cleaner", "code_cleaner.core", "code_cleaner.languages", "code_cleaner.dataflow", "code_cleaner.triage", "code_cleaner.verify", "code_cleaner.review"]

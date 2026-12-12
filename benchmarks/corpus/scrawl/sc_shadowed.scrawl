@@ -1,0 +1,23 @@
+# Code Cleaner v2.0 benchmark corpus (ML Innovations Research Lab; co-author Korg). Intentionally
+# buggy / tricky SCRAWL policies. A trailing BUG marker gives the ground truth.
+# R1 = banned client, R2 = valid token. The VIP rule re-tests R1 after banned clients already left.
+# @policy inputs=R1,R2 output=R10 allow=1 deny=2 auth=R2
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+if R1: goto deny
+if R2: goto allow
+if R1: goto vip else: goto deny  # BUG: SC-SHADOWED-BRANCH
+
+vip:
+R9 = state.compare_and_swap(R10, expected=0, new=1)  # BUG: SC-UNREACHABLE
+yield R10
+halt
+
+allow:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+deny:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt

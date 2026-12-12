@@ -57,6 +57,9 @@ class RustAnalyzer(LanguageAnalyzer):
                 continue
             line = idx.line(m.start())
             uses = [o for o in occ[name] if o != m.start(2)]
+            # v2.0: Rust 2021 inline format args (format!("{x}"), println!("{val:?}")) are uses
+            if not uses and name in tree.get('inline_format_args', ()):
+                continue
             if not uses:
                 issues.append(Issue(severity=IssueSeverity.MEDIUM, category=IssueCategory.SYNTAX,
                                     message=f"Unused variable '{name}' - prefix with _ if intentional",

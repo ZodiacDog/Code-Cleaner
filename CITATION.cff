@@ -6,7 +6,7 @@ abstract: >-
   with security rules, taint tracking, checks for typical AI-generated-code mistakes,
   SARIF/JSON output and an LLM fix loop.
 type: software
-version: "1.4.0"
+version: "2.0.0"
 date-released: "2026-12-04"
 repository-code: "https://github.com/ZodiacDog/Code-Cleaner"
 url: "https://github.com/ZodiacDog/Code-Cleaner"
