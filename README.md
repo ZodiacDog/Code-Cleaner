@@ -27,20 +27,28 @@ standard library: no third-party dependencies, no account, no server, works offl
 
 A real, reproducible ~30-second terminal recording ([MP4](docs/assets/demo/demo.mp4); sources and VHS tape in [`examples/demo/`](examples/demo/)).
 
-## New in v2.0: bug hunting with proof
+## What's New in v2.0: Code Cleaner now hunts bugs
 
-**Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code.** It is free,
-open source (Apache-2.0) and offline-first, for every company and individual. `code-cleaner hunt` does the following:
+**Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code.** Until now it told you
+when code looked messy or risky. Now it can also show you *where a real bug is and how an attacker would reach it*, and it
+only calls something a bug when it can prove it. It is free, open source (Apache-2.0) and offline-first, for every company and
+individual. One command runs it: `code-cleaner hunt`.
 
-- traces untrusted input to dangerous sinks: CFG + taint for Python, token flow for Rust, exhaustive rule-graph execution for SCRAWL;
-- separates **Proven Bugs** (a complete source→sink path, or a reproduction) from **Static Warnings**;
-- ranks functions by risk;
-- can verify findings: rosetta replay, `cargo test`/`clippy`, reproducer files;
-- can run an opt-in **Prove-or-Drop** AI review, in which a model's claim is kept only if the deterministic engine confirms it.
+| New in v2.0 | What it does, in plain English |
+|---|---|
+| **Bug hunting** (CFG + taint tracking) | Follows untrusted input (a web form, a command-line argument, an environment variable, a network read) through your code to the dangerous places it can end up (a shell command, a database query, a file path, a panic). Python gets a full control-flow graph; Rust gets token-level data flow; SCRAWL programs are executed exhaustively on every input combination. |
+| **Proven Bugs vs. Static Warnings** | A **Proven Bug** has a complete source-to-sink path, an exhaustive witness, or a reproduction that actually ran. Everything else is a **Static Warning**. You can block merges on proven bugs only, so the tool does not cry wolf (`--fail-on proven`, `warning` or `none`). |
+| **Risk triage and context slices** | Ranks every function by risk (proven bugs, warnings, complexity, exposure to input, unsafe code, dangerous calls) and cuts out a small slice of code around the worst ones, so you or a reviewer start where it matters. |
+| **Dynamic verification** (`--verify`) | Turns suspicion into evidence: replays SCRAWL findings on the rosetta VM, runs `cargo test`, `clippy` (and Miri/fuzzing when installed) on Rust crates, and runs your own reproducer file (`--reproducer`). A confirmed reproducer upgrades a finding to Proven. |
+| **Opt-in, proof-gated AI review** (`--ai-review`) | Off by default; nothing leaves your machine unless you ask. If you point it at a model (local Ollama/llama.cpp or any OpenAI-compatible API), the model may only *propose* bugs, and a proposal is kept only if Code Cleaner's own engine confirms it. Unprovable claims are dropped, so hallucinated findings never reach your report. |
+| **SARIF 2.1.0 and `--changed-only`** | Findings (with their full source-to-sink path) show up directly in GitHub code scanning and pull-request annotations. `--changed-only --base main` reports only the lines a pull request changed, so old issues do not block new work. `--format scrawl-audit` writes runnable SCRAWL audit frames. |
+| **Standalone Rust CLI** (`rust/`) | The whole program again as one fast Rust binary, `code-cleaner-rs`, with zero crate dependencies. Output is identical to Python's (enforced by parity tests) and it runs about 9 to 34 times faster. |
+| **Complete SCRAWL v1.4.0 implementation** (`scrawl/`) | Five SCRAWL programs (verdict gate, hunt engine, AI-review policy, triage slicer, SARIF audit) that run on the rosetta 1.4.0 VM, so the decision logic can itself be audited and executed in SCRAWL. |
+| **Three Rust parser fixes** | (1) A word that merely ends in `r` (such as `"stutter"` or `"x-forwarded-for"`) can no longer be mistaken for the start of a raw string, and a `'"'` character literal no longer unbalances the bracket counter, so there are no more false "unbalanced braces" errors. (2) Rust 2021 inline format arguments (`println!("{x}")`) now count as uses, so those variables are not reported as unused. (3) `#[test]` functions, trait methods and `#[cfg(test)]` modules are no longer reported as dead code. Found by scanning [CadenceGate](https://github.com/ZodiacDog/CadenceGate). |
 
-The same hunter ships three times: in **Python**, as a standalone **Rust** binary with zero crate dependencies, and as
-**SCRAWL** decision programs run on the rosetta 1.4.0 VM. Parity tests require the Python and Rust outputs to be
-identical. Design: [docs/V2_ARCHITECTURE.md](docs/V2_ARCHITECTURE.md).
+The same hunter ships three times: in **Python**, as the standalone **Rust** binary, and as **SCRAWL** decision programs. Parity
+tests require the Python and Rust outputs to be identical. The v1.x `analyze` and `fix` commands are unchanged. Full details:
+[CHANGELOG](CHANGELOG.md) and [docs/V2_ARCHITECTURE.md](docs/V2_ARCHITECTURE.md).
 
 ### Install and run
 

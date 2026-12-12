@@ -14,6 +14,7 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 open source (Apache-2.0) and offline-first, for every company and individual.
 Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assistant, Grok Bot).
 
+- **Three Rust parser fixes** (found scanning CadenceGate): a word ending in `r` no longer opens a false raw string and `'"'` char literals no longer unbalance brackets (no false "unbalanced braces"); Rust 2021 inline format args (`println!("{x}")`) count as uses; `#[test]` functions, trait methods and `#[cfg(test)]` modules are not dead code.
 - **New `code-cleaner hunt` command** for Python, Rust and SCRAWL:
   - Python CFG + taint;
   - Rust token-flow taint, with string-, char-, lifetime- and raw-string-aware bracket balance (no false "unbalanced braces");
