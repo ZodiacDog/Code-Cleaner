@@ -3,7 +3,7 @@
 **ML Innovations - M. L. McKnight**  
 ml.innovations.research.lab@gmail.com | 662-295-2269  
 Pheba, Mississippi  
-v1.0 January 16, 2026 · v1.1 fix release · v1.2 November 2026
+v1.0 January 16, 2026 · v1.1 fix release · v1.2 November 2026 · v2.0 December 2026
 
 [![CI](https://github.com/ZodiacDog/Code-Cleaner/actions/workflows/ci.yml/badge.svg)](https://github.com/ZodiacDog/Code-Cleaner/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ZodiacDog/Code-Cleaner?sort=semver)](https://github.com/ZodiacDog/Code-Cleaner/releases)
@@ -26,6 +26,86 @@ standard library: no third-party dependencies, no account, no server, works offl
 ![Code Cleaner flags a hardcoded API key and traces an LLM agent's HTTP tool call through helper functions into subprocess and SQL, then a clean re-scan, then compiles a SCRAWL consensus message to 72 bytes versus 471 bytes of JSON](docs/assets/demo/demo.gif)
 
 A real, reproducible ~30-second terminal recording ([MP4](docs/assets/demo/demo.mp4); sources and VHS tape in [`examples/demo/`](examples/demo/)).
+
+## What's New in v2.0: Code Cleaner now hunts bugs
+
+**Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code.** Until now it told you
+when code looked messy or risky. Now it can also show you *where a real bug is and how an attacker would reach it*, and it
+only calls something a bug when it can prove it. It is free, open source (Apache-2.0) and offline-first, for every company and
+individual. One command runs it: `code-cleaner hunt`.
+
+| New in v2.0 | What it does, in plain English |
+|---|---|
+| **Bug hunting** (CFG + taint tracking) | Follows untrusted input (a web form, a command-line argument, an environment variable, a network read) through your code to the dangerous places it can end up (a shell command, a database query, a file path, a panic). Python gets a full control-flow graph; Rust gets token-level data flow; SCRAWL programs are executed exhaustively on every input combination. |
+| **Proven Bugs vs. Static Warnings** | A **Proven Bug** has a complete source-to-sink path, an exhaustive witness, or a reproduction that actually ran. Everything else is a **Static Warning**. You can block merges on proven bugs only, so the tool does not cry wolf (`--fail-on proven`, `warning` or `none`). |
+| **Risk triage and context slices** | Ranks every function by risk (proven bugs, warnings, complexity, exposure to input, unsafe code, dangerous calls) and cuts out a small slice of code around the worst ones, so you or a reviewer start where it matters. |
+| **Dynamic verification** (`--verify`) | Turns suspicion into evidence: replays SCRAWL findings on the rosetta VM, runs `cargo test`, `clippy` (and Miri/fuzzing when installed) on Rust crates, and runs your own reproducer file (`--reproducer`). A confirmed reproducer upgrades a finding to Proven. |
+| **Opt-in, proof-gated AI review** (`--ai-review`) | Off by default; nothing leaves your machine unless you ask. If you point it at a model (local Ollama/llama.cpp or any OpenAI-compatible API), the model may only *propose* bugs, and a proposal is kept only if Code Cleaner's own engine confirms it. Unprovable claims are dropped, so hallucinated findings never reach your report. |
+| **SARIF 2.1.0 and `--changed-only`** | Findings (with their full source-to-sink path) show up directly in GitHub code scanning and pull-request annotations. `--changed-only --base main` reports only the lines a pull request changed, so old issues do not block new work. `--format scrawl-audit` writes runnable SCRAWL audit frames. |
+| **Standalone Rust CLI** (`rust/`) | The whole program again as one fast Rust binary, `code-cleaner-rs`, with zero crate dependencies. Output is identical to Python's (enforced by parity tests) and it runs about 9 to 34 times faster. |
+| **Complete SCRAWL v1.4.0 implementation** (`scrawl/`) | Five SCRAWL programs (verdict gate, hunt engine, AI-review policy, triage slicer, SARIF audit) that run on the rosetta 1.4.0 VM, so the decision logic can itself be audited and executed in SCRAWL. |
+| **Three Rust parser fixes** | (1) A word that merely ends in `r` (such as `"stutter"` or `"x-forwarded-for"`) can no longer be mistaken for the start of a raw string, and a `'"'` character literal no longer unbalances the bracket counter, so there are no more false "unbalanced braces" errors. (2) Rust 2021 inline format arguments (`println!("{x}")`) now count as uses, so those variables are not reported as unused. (3) `#[test]` functions, trait methods and `#[cfg(test)]` modules are no longer reported as dead code. Found by scanning [CadenceGate](https://github.com/ZodiacDog/CadenceGate). |
+
+The same hunter ships three times: in **Python**, as the standalone **Rust** binary, and as **SCRAWL** decision programs. Parity
+tests require the Python and Rust outputs to be identical. The v1.x `analyze` and `fix` commands are unchanged. Full details:
+[CHANGELOG](CHANGELOG.md) and [docs/V2_ARCHITECTURE.md](docs/V2_ARCHITECTURE.md).
+
+### Install and run
+
+```bash
+# Python (3.10+, standard library only)
+pip install "git+https://github.com/ZodiacDog/Code-Cleaner"
+code-cleaner hunt src/                          # text report; exit 1 if a Proven Bug exists
+code-cleaner hunt . --format sarif -o cc.sarif  # SARIF 2.1.0 for code scanning
+code-cleaner hunt . --changed-only --base main  # only lines changed vs main
+
+# Rust (standalone binary, no dependencies)
+cd rust && cargo build --release
+./target/release/code-cleaner-rs hunt ../src --format json
+./target/release/code-cleaner-rs --help
+
+# SCRAWL (needs rosetta 1.4.0 on PATH)
+rosetta run scrawl/verify_gate.scrawl           # yielded: [1]
+code-cleaner hunt . --scrawl-gate               # Proven/Warning/Dropped decided by the SCRAWL program
+code-cleaner hunt . --verify                    # replay SCRAWL findings on the VM, run cargo test/clippy, ...
+```
+
+Opt-in AI review: `--ai-review` with `CODE_CLEANER_AI_BASE_URL`, `CODE_CLEANER_AI_MODEL` and `CODE_CLEANER_AI_API_KEY`
+(any OpenAI-compatible endpoint). The Rust client accepts only `http://`, so use a local model or a TLS proxy.
+
+### Measured results (`benchmarks/run_benchmarks.py --repeat 5`, raw data in [benchmarks/results.json](benchmarks/results.json))
+
+On the v2.0 corpus (`benchmarks/corpus/`: 63 marked bugs and 42 marked safe look-alikes in Python, Rust and SCRAWL),
+Python and Rust report identical findings:
+
+| Scope | Precision | Recall | F1 | Safe look-alikes flagged |
+|---|---|---|---|---|
+| All findings | 1.000 | 0.937 (59/63) | 0.967 | 0 / 42 |
+| Proven Bugs only | 1.000 | 0.381 (24/63) | 0.552 | 0 / 42 |
+| Python files | 1.000 | 0.925 (37/40) | 0.961 | 0 / 32 |
+| Rust files | 1.000 | 0.929 (13/14) | 0.963 | 0 / 10 |
+| SCRAWL files | 1.000 | 1.000 (9/9) | 1.000 | — |
+
+The 4 misses: taint returned from a helper function into SQL, `os.system` called through an aliased import
+(`import os as o`), `os.environ.get(...).rstrip()` (possible None), and a Rust `Command` whose input comes from an env var
+through a struct returned by a helper. The corpus was written together with the engine, so read these numbers as a
+regression baseline, not an independent benchmark.
+
+Median wall-clock time per run, including process start:
+
+| Target | Python | Rust | Speed-up |
+|---|---|---|---|
+| benchmarks/corpus | 121.1 ms | 5.8 ms | ×20.8 |
+| [CadenceGate](https://github.com/ZodiacDog/CadenceGate) | 436.9 ms | 35.9 ms | ×12.2 |
+| code_cleaner/ (self) | 1830.7 ms | 197.4 ms | ×9.3 |
+| rust/src/ (self) | 394.6 ms | 32.6 ms | ×12.1 |
+| scrawl/ (self) | 80.8 ms | 2.4 ms | ×33.7 |
+
+On CadenceGate: 0 false "unbalanced braces" findings on its Rust code. It has 13 proven `RS-TAINT-PANIC` findings, all `unwrap()`
+calls on network reads in its test server, and 19 warnings. Run on its own code, Code Cleaner finds 0 proven bugs in
+`code_cleaner/` (171 warnings, mostly complexity) and 0 findings in `scrawl/`. In `rust/src/` it reports 4 "proven" index/path findings.
+Manual review shows all 4 are false positives: indices derived from `position()`/`find()` on the same buffer, and a `$HOME` cache path.
+They are left unsuppressed as a known limitation.
 
 ## Try it in 30 seconds
 
@@ -511,15 +591,23 @@ python tests/test_all_languages.py                # smoke test, all 12 languages
 python tests/stress_test_suite.py                 # 240 robustness checks
 python tests/benchmark.py                         # timings
 python scripts/gen_rules_doc.py                   # regenerate docs/rules.md after changing rules
+
+# v2.0
+pytest -q                                         # full suite incl. tests/test_scrawl_v2.py, tests/test_parity_v2.py
+cd rust && cargo test && cargo clippy --all-targets && cd ..
+python benchmarks/run_benchmarks.py --repeat 5    # writes benchmarks/results.json
 ```
+
+The SCRAWL and parity tests are skipped when rosetta 1.4.0 is not on PATH or the Rust binary is not built.
 
 Security reports: [SECURITY.md](SECURITY.md) (email, not public issues).
 
 ## Credits
 
 - **Michael L. McKnight / ML Innovations Research Lab**: creator and primary author.
-- **Korg** (AI assistant, Grok Bot): contributor (code review, bug fixes, v1.1/v1.2 engineering, repository and launch work,
-  SCRAWL language support).
+- **Korg** (AI assistant, Grok Bot): co-author of v2.0 (bug-hunting engine, Rust port, SCRAWL decision programs,
+  benchmarks) and contributor to earlier releases (code review, bug fixes, v1.1/v1.2 engineering, repository and launch
+  work, SCRAWL language support).
 - **SCRAWL** was created by Michael L. McKnight / ML Innovations Research Lab.
 
 See [AUTHORS.md](AUTHORS.md). To cite Code Cleaner, use [CITATION.cff](CITATION.cff)

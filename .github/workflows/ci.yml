@@ -130,6 +130,68 @@ jobs:
           code-cleaner analyze examples/scrawl --format json -o scrawl.json --fail-on none
           python -c "import json; fs = json.load(open('scrawl.json'))['files']; bad = [f['file'] for f in fs if not f['metrics']['scrawl_compiler'].startswith('checked with rosetta')]; assert fs and not bad, bad; print(len(fs), 'SCRAWL file(s) checked with rosetta')"
 
+  rust:
+    # The standalone zero-dependency Rust implementation (rust/): tests, clippy with warnings denied,
+    # the release build, and the Python <-> Rust <-> SCRAWL parity suites against the real rosetta binary.
+    name: Rust (test, clippy, release build, parity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SCRAWL_TAG: v1.4.0
+      CODE_CLEANER_REQUIRE_ROSETTA: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust (stable, clippy)
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup default stable
+          cargo --version
+          cargo clippy --version
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install rosetta (prebuilt release binary)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="rosetta-${SCRAWL_TAG}-x86_64-unknown-linux-gnu"
+          gh release download "$SCRAWL_TAG" -R ZodiacDog/SCRAWL-v1.1 -p "$name.tar.gz" -p SHA256SUMS -D "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          sha256sum -c SHA256SUMS --ignore-missing
+          tar xzf "$name.tar.gz"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+
+      - name: cargo test
+        working-directory: rust
+        run: cargo test --locked
+
+      - name: cargo clippy (warnings are errors)
+        working-directory: rust
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: cargo build --release
+        working-directory: rust
+        run: cargo build --release --locked
+
+      - name: Install Code Cleaner (Python)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          rosetta --version
+
+      - name: Python <-> Rust <-> SCRAWL parity and v2.0 suites
+        run: python -m unittest tests.test_parity_v2 tests.test_scrawl_v2 tests.test_v2_cli tests.test_v2_dataflow tests.test_v2_review tests.test_v2_verify -v
+
+      - name: Live smoke test of the Rust binary
+        run: |
+          rust/target/release/code-cleaner-rs --help | grep -F "actively hunt bugs"
+          rust/target/release/code-cleaner-rs hunt benchmarks/corpus --format sarif -o rs.sarif || test $? -eq 1
+          python -c "import json; d = json.load(open('rs.sarif')); assert d['version'] == '2.1.0' and d['runs'][0]['results'], d.keys(); print(len(d['runs'][0]['results']), 'SARIF result(s)')"
+          code-cleaner hunt --help | grep -F "actively hunt bugs"
+
   action:
     name: Composite action
     runs-on: ubuntu-latest

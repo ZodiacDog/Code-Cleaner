@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════════════════
+# Code Cleaner v2.0 · bug_hunt_engine.scrawl - finding filter of the bug-hunting engine · SCRAWL (ROSETTA v1.4.0)
+#
+# Code Cleaner v2.0 is built to actively HUNT BUGS in addition to
+# reviewing and cleaning code. Free, open source and offline-first
+# for every company and individual.
+#
+# Decides whether a finding the engine produced is reported:
+#   R1 = a rule fired               R2 = an inline 'code-cleaner: ignore' covers it
+#   R3 = --changed-only is active   R4 = the finding (or its trace) touches a changed line
+#   yields R10:  1 = report   2 = filtered
+# A finding is never reported unless a rule fired (auth=R1 below lets
+# Code Cleaner prove that no input combination escalates to 'report').
+# This copy: rule fired, changed-only mode, line changed -> yields 1.
+#
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate
+# load). code_cleaner/verify/gate.py and rust/src/verify.rs render
+# that block and run this program on the rosetta 1.4.0 VM;
+# tests/test_scrawl_v2.py and rust/tests/scrawl_tables.rs check every
+# input combination against the Python and Rust implementations.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com · Pheba, Mississippi
+# Co-author: Korg (AI assistant, Grok Bot)
+# https://github.com/ZodiacDog/Code-Cleaner
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3,R4 output=R10 allow=1 deny=2 auth=R1
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R3, expected=0, new=1)
+R9 = state.compare_and_swap(R4, expected=0, new=1)
+# @inputs-end
+
+if R1: goto fired else: goto filtered
+
+fired:
+if R2: goto filtered
+if R3: goto diff_mode else: goto report
+
+diff_mode:
+if R4: goto report else: goto filtered
+
+report:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+filtered:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt

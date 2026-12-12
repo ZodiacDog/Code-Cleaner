@@ -1,0 +1,26 @@
+[package]
+name = "code-cleaner-rs"
+version = "2.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Code Cleaner v2.0 in pure-std Rust: actively hunts bugs in addition to reviewing and cleaning code (Python, Rust, SCRAWL)."
+authors = ["Michael L. McKnight (ML Innovations Research Lab)", "Korg (AI assistant, Grok Bot)"]
+repository = "https://github.com/ZodiacDog/Code-Cleaner"
+readme = "README.md"
+rust-version = "1.70"
+
+[[bin]]
+name = "code-cleaner-rs"
+path = "src/main.rs"
+
+[lib]
+name = "code_cleaner_rs"
+path = "src/lib.rs"
+
+# No dependencies: the whole engine uses only the Rust standard library.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

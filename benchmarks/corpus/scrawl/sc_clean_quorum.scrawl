@@ -1,0 +1,29 @@
+# Code Cleaner v2.0 benchmark corpus (ML Innovations Research Lab; co-author Korg). Intentionally
+# buggy / tricky SCRAWL policies. A trailing BUG marker gives the ground truth.
+# Two-of-three approval with a counted retry budget (loop) - correct, terminates, fails closed.
+# @policy inputs=R1,R2,R3 output=R10 allow=1 deny=2 auth=R1,R2,R3
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+R9 = state.compare_and_swap(R5, expected=0, new=3)
+budget:
+loop R5: goto budget
+if R1: goto one else: goto no_one
+
+one:
+if R2: goto allow
+if R3: goto allow else: goto deny
+
+no_one:
+if R2: goto two else: goto deny
+
+two:
+if R3: goto allow else: goto deny
+
+allow:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+deny:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt

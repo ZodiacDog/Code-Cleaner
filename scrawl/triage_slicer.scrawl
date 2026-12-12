@@ -1,0 +1,64 @@
+# ═══════════════════════════════════════════════════════════════
+# Code Cleaner v2.0 · triage_slicer.scrawl - risk bucket of a triage score · SCRAWL (ROSETTA v1.4.0)
+#
+# Code Cleaner v2.0 is built to actively HUNT BUGS in addition to
+# reviewing and cleaning code. Free, open source and offline-first
+# for every company and individual.
+#
+# Input R1 = integer risk score (10*proven + 4*warnings + complexity
+#            + 3*exposed + 3*unsafe + 2*sinks, see code_cleaner/triage)
+# yields R10:  1 = high (score >= 20)   2 = medium (>= 10)   3 = low
+# SCRAWL has no compare opcode, so the score is counted down with
+# 'loop' (decrement and jump while non-zero): ten steps per threshold.
+# values.R1 lists the boundary values Code Cleaner enumerates when it
+# verifies this program. This copy sets R1 = 27; it yields 1.
+#
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate
+# load). code_cleaner/verify/gate.py and rust/src/verify.rs render
+# that block and run this program on the rosetta 1.4.0 VM;
+# tests/test_scrawl_v2.py and rust/tests/scrawl_tables.rs check every
+# input combination against the Python and Rust implementations.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contact: ml.innovations.research.lab@gmail.com · Pheba, Mississippi
+# Co-author: Korg (AI assistant, Grok Bot)
+# https://github.com/ZodiacDog/Code-Cleaner
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1 values.R1=0,1,9,10,11,19,20,21,57 output=R10
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=27)
+# @inputs-end
+
+R9 = state.compare_and_swap(R2, expected=0, new=10)
+first_ten:
+if R1: goto step1 else: goto low
+step1:
+loop R1: goto next1
+next1:
+loop R2: goto first_ten
+
+R9 = state.compare_and_swap(R3, expected=0, new=10)
+second_ten:
+if R1: goto step2 else: goto medium
+step2:
+loop R1: goto next2
+next2:
+loop R3: goto second_ten
+
+# high: (fall-through from the score >= 20 test)
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+medium:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt
+
+low:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+yield R10
+halt

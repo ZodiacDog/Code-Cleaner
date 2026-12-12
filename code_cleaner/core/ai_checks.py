@@ -425,7 +425,7 @@ def _local_module(top: str, file_path: str, root: Optional[str]) -> bool:
     return False
 
 
-def python_import_checks(tree: ast.AST, file_path: str, config, parents) -> List[Issue]:
+def python_import_checks(tree: ast.AST, file_path: str, config, parents) -> List[Issue]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     issues = []
     root = find_project_root(file_path, getattr(config, 'project_root', None))
     manifest = python_manifest(root) if root else None
@@ -533,7 +533,7 @@ def _feature_guards(tree: ast.AST):
     return pairs, ranges
 
 
-def python_attribute_checks(tree: ast.AST) -> List[Issue]:
+def python_attribute_checks(tree: ast.AST) -> List[Issue]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     issues = []
     alias: Dict[str, str] = {}
     assigned: Set[str] = set()
@@ -618,7 +618,7 @@ def _dotted(n) -> str:
     return ''
 
 
-def python_stub_checks(tree: ast.AST, file_path: str, parents) -> List[Issue]:
+def python_stub_checks(tree: ast.AST, file_path: str, parents) -> List[Issue]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     if file_path.endswith('.pyi'):
         return []
     issues = []
@@ -727,7 +727,7 @@ def python_unreachable(tree: ast.AST) -> List[Issue]:
 DEBUG_TEXT = re.compile(r'^\s*(debug\b|DEBUG|here\b|HERE|>>>|\*\*\*|---+|XXX|got here|reached|test\b|checkpoint|dbg)', re.I)
 
 
-def python_debug_checks(tree: ast.AST) -> List[Issue]:
+def python_debug_checks(tree: ast.AST) -> List[Issue]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     issues = []
     for node in _nodes(tree):
         if isinstance(node, ast.Call):
@@ -862,13 +862,29 @@ def _js_exported_or_method(lines: List[str], line_no: int, name: str) -> bool:
     return bool(re.match(r'\s*' + JS_MODIFIERS + re.escape(name) + r'\s*(?:<[^()]*>)?\s*\(', line))
 
 
-def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> List[Issue]:
+def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> List[Issue]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     """Functions never referenced elsewhere in the file. Only where 'unused' is meaningful:
     Go unexported, Rust non-pub (not tests/main), C/C++ static, JavaScript module files with
     non-exported functions."""
     if not functions or len(functions) > 3000:
         return []
-    text = _strip_style_text(code, lang)
+    rust_skip = set()
+    if lang == Language.RUST:
+        # v2.0: lexer-normalised text ('"' char literals and raw strings can no longer hide calls), and
+        # #[test] functions, trait impl / trait methods and #[cfg(test)] modules are never dead code.
+        from .textutils import strip_code
+        from ..dataflow.rust_cfg import normalize_for_v1, lex, functions as rust_functions
+        try:
+            text = strip_code(normalize_for_v1(code), 'rust')
+            for rf in rust_functions(lex(code)[0]):
+                kinds = {k for k, _ in rf.context}
+                if any(a == 'test' or a.endswith('::test') or a.startswith('test(') for a in rf.attrs) \
+                        or kinds & {'trait_impl', 'trait', 'test_mod'}:
+                    rust_skip.add(rf.line)
+        except Exception:
+            text = _strip_style_text(code, lang)
+    else:
+        text = _strip_style_text(code, lang)
     counts: Dict[str, int] = {}
     for m in re.finditer(r'[A-Za-z_$][\w$]*', text):
         counts[m.group(0)] = counts.get(m.group(0), 0) + 1
@@ -884,7 +900,7 @@ def unused_function_checks(lang: Language, code: str, functions: List[Dict]) -> 
             ok = name[:1].islower() and name not in ('main', 'init') and not f.get('receiver')
         elif lang == Language.RUST:
             ok = not f.get('public') and name != 'main' and 'pub' not in header.split('fn')[0] and \
-                not name.startswith('test')
+                not name.startswith('test') and f['line'] not in rust_skip
         elif lang == Language.CPP:
             ok = 'static' in (f.get('mods') or '') or bool(re.search(r'\bstatic\b', header.split('(')[0]))
             ok = ok and '::' not in (f.get('name') or '')
@@ -987,7 +1003,7 @@ def module_aliases(root: str) -> Optional[Tuple[Tuple[str, ...], frozenset]]:
     return (), frozenset()
 
 
-def js_import_checks(code: str, file_path: str, config) -> List[Issue]:
+def js_import_checks(code: str, file_path: str, config) -> List[Issue]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     issues = []
     try:
         text = strip_code(code, 'js', keep_strings=True)

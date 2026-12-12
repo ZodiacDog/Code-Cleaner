@@ -32,8 +32,8 @@ jobs:
           format: sarif
           output: code-cleaner.sarif
           fail-on: critical
-          # the test fixtures and the fix-loop demo are deliberately vulnerable
-          args: --exclude tests/* --exclude examples/*
+          # the test fixtures, the fix-loop demo and the v2.0 benchmark corpus are deliberately vulnerable
+          args: --exclude tests/* --exclude examples/* --exclude benchmarks/corpus/*
 
       - name: Upload SARIF to GitHub code scanning
         if: always()

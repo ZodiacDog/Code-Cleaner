@@ -1,0 +1,20 @@
+# Code Cleaner v2.0 benchmark corpus (ML Innovations Research Lab; co-author Korg). Intentionally
+# buggy / tricky SCRAWL policies. A trailing BUG marker gives the ground truth.
+# Maintenance mode halts without a verdict: the host sees no decision.
+# @policy inputs=R1,R2 output=R10 allow=1 deny=2 auth=R1
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+if R2: goto maintenance
+if R1: goto allow else: goto deny
+
+maintenance:
+halt  # BUG: SC-NO-VERDICT
+
+allow:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+yield R10
+halt
+
+deny:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+yield R10
+halt
