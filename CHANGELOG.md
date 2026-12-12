@@ -8,7 +8,38 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ---
 
-## Unreleased
+## v2.0.0: bug hunting with proof (December 2026, unreleased)
+
+**Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code.** It is free,
+open source (Apache-2.0) and offline-first, for every company and individual.
+Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assistant, Grok Bot).
+
+- **New `code-cleaner hunt` command** for Python, Rust and SCRAWL:
+  - Python CFG + taint;
+  - Rust token-flow taint, with string-, char-, lifetime- and raw-string-aware bracket balance (no false "unbalanced braces");
+  - exhaustive SCRAWL rule-graph execution;
+  - 32 rules with CWE ids (`code-cleaner rules`).
+- **Prove-or-Drop:** findings are either Proven Bugs (a complete source→sink path, an exhaustive witness or a reproduction) or
+  Static Warnings. AI-originated claims that cannot be reproduced are dropped.
+- **Risk triage** with context slices. Options: `--changed-only` (git diff), inline suppressions, `--exclude` and `--fail-on`.
+- **Verification** (`--verify`): rosetta replay and lossless round trip, cargo test, clippy, Miri and fuzz when installed, and
+  `--reproducer` files.
+- **Opt-in AI review** (`--ai-review`) against any OpenAI-compatible endpoint. A proposal is kept only if the engine confirms it.
+- **Output:** text, JSON, SARIF 2.1.0 (with codeFlows) and `scrawl-audit` (runnable ROSETTA frames).
+- **Standalone Rust implementation** in `rust/` (`code-cleaner-rs`). It has zero crate dependencies, 0 compiler and clippy
+  warnings, and 55 cargo tests. Its output is identical to Python's (verified by `tests/test_parity_v2.py`), and it runs 9-34× faster.
+- **SCRAWL decision programs** in `scrawl/`: verify_gate, bug_hunt_engine, ai_review_policy, triage_slicer and sarif_audit,
+  checked on rosetta 1.4.0 by `tests/test_scrawl_v2.py` and `rust/tests/scrawl_tables.rs`.
+- **Benchmarks:** `benchmarks/run_benchmarks.py` and `benchmarks/results.json`. On the corpus: precision 1.000, recall 0.937, F1 0.967,
+  0 of 42 safe look-alikes flagged. The corpus was written with the engine, so treat these as a regression baseline.
+- **Known limitations:**
+  - the Rust AI client is http-only;
+  - Rust taint is path-insensitive (4 known false positives in our own `rust/src`);
+  - taint returned from helper functions and calls through aliased imports are missed.
+- v1.x `analyze`/`fix` behaviour is unchanged.
+- Docs: [docs/V2_ARCHITECTURE.md](docs/V2_ARCHITECTURE.md).
+
+## Unreleased (v1.x line)
 
 - **TypeScript support** (`.ts`, `.tsx`, `.mts`, `.cts`; #4). TypeScript runs every JavaScript rule plus
   `typescript-ts-ignore` (`@ts-ignore` / `@ts-nocheck`, LOW) and the style rule `typescript-explicit-any`.
