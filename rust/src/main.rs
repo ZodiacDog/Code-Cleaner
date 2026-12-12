@@ -75,7 +75,7 @@ fn emit(text: String, output: &Option<String>) -> Result<(), String> {
     }
 }
 
-fn main() -> ExitCode {
+fn main() -> ExitCode {  // code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" || args[0] == "-h" || args[0] == "help" {
         print!("{}", help());

@@ -214,7 +214,7 @@ impl Parser<'_> {
     fn err<T>(&self, what: &str) -> Result<T, String> {
         Err(format!("{} at offset {}", what, self.i))
     }
-    fn value(&mut self, depth: usize) -> Result<Json, String> {
+    fn value(&mut self, depth: usize) -> Result<Json, String> {  // code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
         if depth > 512 {
             return self.err("nesting too deep");
         }

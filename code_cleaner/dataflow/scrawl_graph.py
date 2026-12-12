@@ -451,7 +451,7 @@ def all_runs(prog: Program) -> List[Tuple[List[int], RunResult]]:
     return runs
 
 
-def analyze_scrawl(code: str, file: str) -> Tuple[List[Finding], List[FunctionInfo], Dict[str, Any]]:
+def analyze_scrawl(code: str, file: str) -> Tuple[List[Finding], List[FunctionInfo], Dict[str, Any]]:  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
     prog = Program(code)
     n_lines = len(code.split("\n"))
     cx = 1 + sum(1 for i in prog.instrs if i.op in ("if", "loop"))

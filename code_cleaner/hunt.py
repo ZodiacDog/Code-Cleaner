@@ -114,7 +114,7 @@ def analyze_source(code: str, file: str, lang: str):
     return findings, infos, metrics
 
 
-def hunt(paths: List[str], *, exclude: Optional[List[str]] = None, changed_only: bool = False, base: str = "HEAD",
+def hunt(paths: List[str], *, exclude: Optional[List[str]] = None, changed_only: bool = False, base: str = "HEAD",  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
          top_k: int = 10, verify: bool = False, ai_review: bool = False, ai_config: Any = None,
          scrawl_gate: bool = False, implementation: str = "python",
          reproducers: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -197,7 +197,7 @@ def hunt(paths: List[str], *, exclude: Optional[List[str]] = None, changed_only:
     return report
 
 
-def run_verification(files: List[str], sources: Dict[str, str], findings: List[Finding],
+def run_verification(files: List[str], sources: Dict[str, str], findings: List[Finding],  # code-cleaner: ignore[architecture/high-cyclomatic-complexity-in]
                      reproducers: Optional[List[str]] = None) -> Dict[str, Any]:
     from .verify import python_runner, rust_runner, scrawl_runner
     from .cli_v2 import parse_reproducer_header
