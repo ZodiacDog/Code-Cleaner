@@ -27,7 +27,7 @@ cargo run --bin rosetta -- run self/programs/fused_attention.rosetta    # yielde
 cargo run --bin rosetta -- list self/programs/consensus_round.rosetta   # text | mnemonic | bytes
 ```
 
-`tests/rosetta.rs` compiles, round-trips and runs all three. `consensus_round.rosetta` uses the canonical vote form `consensus.vote(proposal=1, agent=0, vote=APPROVE)`; its earlier `agent=agent_N` lines did not compile with ROSETTA v1.1. See [docs/ROSETTA.md](../docs/ROSETTA.md).
+`tests/rosetta.rs` compiles, round-trips and runs all three. `consensus_round.rosetta` uses the canonical vote form `consensus.vote(proposal=1, agent=0, vote=APPROVE)`; its earlier `agent=agent_N` lines did not compile with ROSETTA v1.1. See [docs/ROSETTA.md](https://github.com/ZodiacDog/SCRAWL-v1.1/blob/main/docs/ROSETTA.md).
 
 With the unpublished Python core (ROSETTA v1.1), the equivalent was:
 
