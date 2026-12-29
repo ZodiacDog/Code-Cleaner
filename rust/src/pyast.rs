@@ -1,6 +1,5 @@
 //! Code Cleaner v2.0 (Rust) - Python 3 tokenizer and parser producing the subset of the 'ast' module tree the v2 bug hunter needs
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.

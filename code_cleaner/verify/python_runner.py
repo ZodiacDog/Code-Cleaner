@@ -1,7 +1,6 @@
 """
 Code Cleaner v2.0 - Python reproducer / pytest runner
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.

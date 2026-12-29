@@ -4,7 +4,7 @@
 It is free, open source (Apache-2.0) and offline-first, for every company and individual. Nothing
 leaves your machine unless you pass `--ai-review`.
 
-Author: Michael L. McKnight (ML) / ML Innovations Research Lab (ml.innovations.research.lab@gmail.com).
+Author: Michael L. McKnight (ML) / ML Innovations Research Lab.
 Co-author: Korg (AI assistant, Grok Bot).
 
 v2.0 ships the same bug hunter three times:

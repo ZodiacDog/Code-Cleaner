@@ -1,0 +1,16 @@
+# Source distribution contents: everything the README links to or builds from.
+include LICENSE NOTICE AUTHORS.md CHANGELOG.md README.md CITATION.cff CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md
+include action.yml .pre-commit-hooks.yaml .editorconfig .gitignore
+recursive-include .github *
+recursive-include benchmarks *
+recursive-include docs *
+recursive-include examples *
+recursive-include scripts *
+recursive-include scrawl *.scrawl
+recursive-include rust/src *.rs
+recursive-include rust/tests *.rs
+include rust/Cargo.toml rust/Cargo.lock
+recursive-include code_cleaner/scrawl *.scrawl
+recursive-include tests *.py
+prune rust/target
+global-exclude __pycache__ *.py[cod] *.sarif

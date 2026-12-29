@@ -1,6 +1,5 @@
 //! Code Cleaner v2.0 (Rust) - SCRAWL v1.4.0 rule-graph and policy-flow verifier (port of code_cleaner/dataflow/scrawl_graph.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.

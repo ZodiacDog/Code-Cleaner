@@ -1,12 +1,24 @@
 # CHANGELOG
 
 **ML Innovations - M. L. McKnight**  
-ml.innovations.research.lab@gmail.com | 662-295-2269  
-Pheba, Mississippi
 
 Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history/v1.0-review-findings.md`](docs/history/v1.0-review-findings.md).
 
 ---
+
+## v2.0.1: fixes from the release review (December 2026)
+
+Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assistant, Grok Bot).
+
+- `hunt` on a file it does not analyse (.js, .ts, .go, .html and others) no longer crashes in Python; both editions skip the file with a note on stderr and exit 0 when there are no findings.
+- `hunt` on a path that does not exist exits 2 with "no such file or directory", the same as `analyze`, when nothing could be scanned.
+- The five SCRAWL decision programs ship inside the Python package (`code_cleaner/scrawl/`), so `hunt --scrawl-gate` works from a pip install.
+- `hunt` follows untrusted input one call deep: a call that passes tainted data into a same-file function parameter that reaches a SQL, command, path, eval, deserialization or SSRF sink is a Proven Bug, reported at the call site (for example `examples/before_after/messy.py` lines 30 and 31). Python and Rust agree.
+- `hunt` analyses `.sql` files and reports SQL string concatenation (a string literal joined to a variable or column with `+`, `||` or `CONCAT`) as a new rule, `SQL-STRING-CONCAT` (high, CWE-89).
+- SARIF from `analyze` names the tool "Code Cleaner", the same as `hunt`.
+- `fix` reports a clean message when the LLM endpoint rejects the request (for example HTTP 401 with no API key) instead of the raw JSON body.
+- The source distribution includes `rust/`, `scrawl/`, `docs/`, `examples/` and `benchmarks/`, so the README's links and Rust/SCRAWL steps work from the unpacked sdist.
+- Contact details removed from source headers, tests, docs and examples; the README keeps the single contact line.
 
 ## v2.0.0: bug hunting with proof (December 2026, unreleased)
 
@@ -166,7 +178,7 @@ No analyzer changes: findings, rule ids and scores are the same as v1.2.0.
 
 - **Python 3.10+ is now required** (`requires-python = ">=3.10"`).
 - CI: dropped Python 3.9 (GitHub's Ubuntu 26.04 runners no longer provide it; Python 3.9 reached end of life in Oct 2025). Minimum supported version is now Python 3.10. Updated actions/checkout to v5 and actions/setup-python to v6 (Node 24).
-- Contact email corrected to ml.innovations.research.lab@gmail.com.
+- Contact email corrected.
 - Repository links: replaced the `YOUR-GITHUB-USER` placeholders with `ZodiacDog/Code-Cleaner` in the
   README, `pyproject.toml` project URLs, CONTRIBUTING and the integration docs; examples now pin `v1.2.1`.
 - README: a before/after demo (`examples/before_after/`, real output) with a terminal recording

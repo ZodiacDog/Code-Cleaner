@@ -1,7 +1,6 @@
 """
 Code Cleaner v2.0 - finding model and rule table (shared by the Python, Rust and SCRAWL implementations)
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -21,7 +20,7 @@ Status ("Proof-First" reporting):
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 MISSION = ("Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code. "
            "Free, open source and offline-first for every company and individual.")
 
@@ -60,6 +59,7 @@ RULES = [
     ("CLEAN-TODO", "info", "", "TODO/FIXME/XXX marker left in a comment"),
     ("SYNTAX-UNBALANCED", "high", "", "Unbalanced bracket (syntax error)"),
     ("AI-PROVEN-BUG", "high", "", "AI-proposed bug confirmed by an executed reproducer"),
+    ("SQL-STRING-CONCAT", "high", "CWE-89", "SQL string literal concatenated with a variable or column"),
 ]
 RULE_INDEX = {r[0]: i for i, r in enumerate(RULES)}
 RULE_INFO = {r[0]: {"severity": r[1], "cwe": r[2], "title": r[3]} for r in RULES}

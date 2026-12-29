@@ -1,6 +1,5 @@
 //! code-cleaner-rs - Code Cleaner v2.0, the complete program in pure-std Rust
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -11,6 +10,7 @@ use code_cleaner_rs::hunt::{hunt, HuntOptions};
 use code_cleaner_rs::report;
 use code_cleaner_rs::review::AIConfig;
 use std::io::Write;
+use std::path::Path;
 use std::process::ExitCode;
 
 fn help() -> String {
@@ -51,7 +51,7 @@ HUNT OPTIONS:
   --exclude GLOB                          skip matching files (repeatable)
 
 Free and open source (Apache-2.0) - offline-first; nothing leaves the machine unless you pass --ai-review.
-ML Innovations Research Lab - Michael L. McKnight (ML) - ml.innovations.research.lab@gmail.com
+ML Innovations Research Lab - Michael L. McKnight (ML) - 
 Co-author: Korg (AI assistant, Grok Bot)
 ",
         v = VERSION,
@@ -207,6 +207,20 @@ fn main() -> ExitCode {  // code-cleaner: ignore[architecture/high-cyclomatic-co
             if opt.ai_review {
                 opt.ai_config = Some(AIConfig::new(ai_url, ai_model, ai_top_k));
             }
+            let norm = |p: &String| p.replace('\\', "/");
+            let missing: Vec<&String> = paths.iter().filter(|p| !Path::new(&norm(p)).exists()).collect();
+            for m in &missing {
+                eprintln!("code-cleaner-rs: no such file or directory: {}", m);
+            }
+            let mut exts: Vec<&str> = [".py", ".rs", ".scrawl", ".rosetta", ".sql"].to_vec();
+            exts.sort();
+            for u in paths.iter().filter(|p| Path::new(&norm(p)).is_file() && code_cleaner_rs::hunt::lang_of(&norm(p)).is_none()) {
+                eprintln!(
+                    "code-cleaner-rs: note: skipping unsupported file {} (hunt supports {}; use the Python 'code-cleaner analyze' for other languages)",
+                    u,
+                    exts.join(", ")
+                );
+            }
             let rep = match hunt(&paths, &opt) {
                 Ok(r) => r,
                 Err(e) => return die(&e),
@@ -222,6 +236,9 @@ fn main() -> ExitCode {  // code-cleaner: ignore[architecture/high-cyclomatic-co
             }
             let s = rep.get("summary");
             let n = |k: &str| s.and_then(|s| s.get(k)).and_then(|v| v.as_i64()).unwrap_or(0);
+            if !missing.is_empty() && n("files") == 0 {
+                return ExitCode::from(2);
+            }
             if (fail_on == "proven" && n("proven") > 0) || (fail_on == "warning" && (n("proven") > 0 || n("warnings") > 0)) {
                 return ExitCode::from(1);
             }

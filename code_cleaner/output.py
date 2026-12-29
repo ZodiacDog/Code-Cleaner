@@ -18,6 +18,7 @@ from .core.base import AnalysisResult, Issue, IssueSeverity, SEVERITY_ORDER
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SARIF_VERSION = "2.1.0"
 TOOL_NAME = "code-cleaner"
+SARIF_TOOL_NAME = "Code Cleaner"   # SARIF driver name, same as hunt reports
 TOOL_URI = "https://pypi.org/project/code-cleaner/"
 
 SARIF_LEVEL = {IssueSeverity.CRITICAL: 'error', IssueSeverity.HIGH: 'error', IssueSeverity.MEDIUM: 'warning',
@@ -154,7 +155,7 @@ def to_sarif(results: Iterable[AnalysisResult], base_dir: Optional[str] = None) 
                     for step in i.trace]}]}]
             sarif_results.append(res)
     run: Dict[str, Any] = {
-        'tool': {'driver': {'name': TOOL_NAME, 'version': _version(), 'semanticVersion': _version(),
+        'tool': {'driver': {'name': SARIF_TOOL_NAME, 'version': _version(), 'semanticVersion': _version(),
                             'informationUri': TOOL_URI, 'rules': list(rules.values())}},
         'results': sarif_results,
         'columnKind': 'unicodeCodePoints',

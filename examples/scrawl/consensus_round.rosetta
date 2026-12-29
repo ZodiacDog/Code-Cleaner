@@ -5,7 +5,7 @@
 # SCRAWL program. Demonstrates that SCRAWL's consensus protocol
 # is expressible in its own instruction set.
 #
-# ML Innovations Research Lab · M. L. McKnight · Pheba, Mississippi · 2026
+# ML Innovations Research Lab · M. L. McKnight · 2026
 # ═══════════════════════════════════════════════════════════════
 
 # ── Setup: derive identity for authentication ──

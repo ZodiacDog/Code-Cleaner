@@ -11,7 +11,8 @@
 
 **Please do not open a public issue for security problems.**
 
-Report them privately by email to **ml.innovations.research.lab@gmail.com** with the subject
+Report them privately through the repository's GitHub security advisory form (Security tab,
+"Report a vulnerability") with the subject
 `Code Cleaner security`. Please include:
 
 - the Code Cleaner version (`code-cleaner version`) and Python version;

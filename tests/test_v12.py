@@ -743,7 +743,7 @@ class TestOutput(unittest.TestCase):
         self.assertIn('sarif-2.1.0', log['$schema'])
         self.assertEqual(output.validate_sarif_structure(log), [])
         run = log['runs'][0]
-        self.assertEqual(run['tool']['driver']['name'], 'code-cleaner')
+        self.assertEqual(run['tool']['driver']['name'], 'Code Cleaner')
         ids = [r['id'] for r in run['tool']['driver']['rules']]
         self.assertEqual(len(ids), len(set(ids)))
         n = sum(len(r.issues) for r in self.results)

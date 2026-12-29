@@ -1,6 +1,5 @@
 //! Code Cleaner v2.0 (Rust) - Python control-flow graph, taint engine and bug hunter (port of code_cleaner/dataflow/python_cfg.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -1430,6 +1429,231 @@ pub struct PyResult {
 }
 
 /// Run the v2 Python bug hunt on one file.
+// ----------------------------------------------------------------------------- one-level interprocedural taint
+const PARAM_MARK: &str = "parameter '";
+
+type SinkSummary = (String, u32, String, String);
+
+fn fn_params(node: &Stmt) -> (Vec<String>, Vec<String>) {
+    match &node.kind {
+        SK::FunctionDef { args, .. } => (
+            args.posonly.iter().chain(args.args.iter()).map(|a| a.name.clone()).collect(),
+            args.kwonly.iter().map(|a| a.name.clone()).collect(),
+        ),
+        _ => (Vec::new(), Vec::new()),
+    }
+}
+
+fn bound_argument<'a>(args: &'a [Expr], kws: &'a [Keyword], pos: &[String], kwonly: &[String], param: &str) -> Option<&'a Expr> {
+    if let Some(idx) = pos.iter().position(|p| p == param) {
+        if idx < args.len() {
+            return if matches!(args[idx].kind, EK::Starred(..)) { None } else { Some(&args[idx]) };
+        }
+    }
+    if pos.iter().any(|p| p == param) || kwonly.iter().any(|p| p == param) {
+        for k in kws {
+            if k.arg.as_deref() == Some(param) {
+                return Some(&k.value);
+            }
+        }
+    }
+    None
+}
+
+fn unit_states(cfg: &Cfg, params_tainted: &BTreeMap<String, TaintInfo>) -> Vec<Option<State>> {
+    let nodes = &cfg.nodes;
+    let entry = State { taint: params_tainted.clone(), ..Default::default() };
+    let mut outs: Vec<Option<State>> = vec![None; nodes.len()];
+    let mut ins: Vec<Option<State>> = vec![None; nodes.len()];
+    for _ in 0..100 {
+        let mut changed = false;
+        for n in nodes {
+            let st_in = if n.idx == cfg.entry {
+                entry.clone()
+            } else {
+                let preds: Vec<State> = n.pred.iter().filter_map(|(p, g)| outs[*p].as_ref().map(|o| refine(o, g))).collect();
+                if preds.is_empty() {
+                    continue;
+                }
+                merge(&preds)
+            };
+            let st_out = transfer(n, &st_in);
+            if outs[n.idx].as_ref() != Some(&st_out) || ins[n.idx].as_ref() != Some(&st_in) {
+                changed = true;
+            }
+            ins[n.idx] = Some(st_in);
+            outs[n.idx] = Some(st_out);
+        }
+        if !changed {
+            break;
+        }
+    }
+    ins
+}
+
+fn param_sinks(u: &Unit, param: &str) -> Vec<SinkSummary> {
+    let mut seeded = u.params_tainted.clone();
+    seeded.insert(param.to_string(), (0, format!("{}{}'", PARAM_MARK, param), Vec::new()));
+    let cfg = Cfg::build(u.body, u.line);
+    let ins = unit_states(&cfg, &seeded);
+    let mut out = Vec::new();
+    let mut seen: HashSet<(String, u32, String)> = HashSet::new();
+    for n in &cfg.nodes {
+        let st = match ins[n.idx].as_ref() {
+            Some(s) => s,
+            None => continue,
+        };
+        for e in &n.exprs {
+            for call in calls_in(e) {
+                if let EK::Call(func, args, kws) = &call.kind {
+                    for (rule, arg, desc) in sink_hits(func, args, kws) {
+                        let arg = match arg {
+                            Some(a) => a,
+                            None => continue,
+                        };
+                        let info = match taint_of(Some(arg), &st.taint) {
+                            Some(i) => i,
+                            None => continue,
+                        };
+                        if !info.1.starts_with(PARAM_MARK) {
+                            continue;
+                        }
+                        let key = (rule.to_string(), call.line, desc.clone());
+                        if !seen.insert(key) {
+                            continue;
+                        }
+                        out.push((rule.to_string(), call.line, desc, u.name.rsplit('.').next().unwrap_or("").to_string()));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+struct Summaries {
+    by_name: BTreeMap<String, Vec<usize>>,
+    methods: BTreeMap<(String, String), usize>,
+    cache: HashMap<(usize, String), Vec<SinkSummary>>,
+}
+
+impl Summaries {
+    fn new(units: &[Unit]) -> Summaries {
+        let mut s = Summaries { by_name: BTreeMap::new(), methods: BTreeMap::new(), cache: HashMap::new() };
+        for (i, u) in units.iter().enumerate() {
+            if u.node.is_none() {
+                continue;
+            }
+            let parts: Vec<&str> = u.name.split('.').collect();
+            s.by_name.entry(parts[parts.len() - 1].to_string()).or_default().push(i);
+            if parts.len() >= 2 {
+                s.methods.insert((parts[parts.len() - 2].to_string(), parts[parts.len() - 1].to_string()), i);
+            }
+        }
+        s
+    }
+
+    fn resolve(&self, call: &Expr, u: &Unit, units: &[Unit]) -> Option<usize> {
+        if let EK::Call(f, _, _) = &call.kind {
+            match &f.kind {
+                EK::Name(id, _) => {
+                    let empty = Vec::new();
+                    let cands = self.by_name.get(id).unwrap_or(&empty);
+                    if cands.len() == 1 {
+                        return Some(cands[0]);
+                    }
+                    let top: Vec<usize> = cands.iter().copied().filter(|&c| !units[c].name.contains('.')).collect();
+                    return if top.len() == 1 { Some(top[0]) } else { None };
+                }
+                EK::Attribute(v, attr, _) => {
+                    if let EK::Name(recv, _) = &v.kind {
+                        if recv == "self" || recv == "cls" {
+                            let parts: Vec<&str> = u.name.split('.').collect();
+                            if parts.len() >= 2 {
+                                return self.methods.get(&(parts[parts.len() - 2].to_string(), attr.clone())).copied();
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
+    fn sinks(&mut self, callee: usize, param: &str, units: &[Unit]) -> Vec<SinkSummary> {
+        let key = (callee, param.to_string());
+        if !self.cache.contains_key(&key) {
+            let v = param_sinks(&units[callee], param);
+            self.cache.insert(key.clone(), v);
+        }
+        self.cache[&key].clone()
+    }
+}
+
+fn interproc_findings(units: &[Unit], file: &str) -> Vec<Finding> {
+    let mut summ = Summaries::new(units);
+    let mut findings = Vec::new();
+    for (ui, u) in units.iter().enumerate() {
+        let cfg = Cfg::build(u.body, u.line);
+        let ins = unit_states(&cfg, &u.params_tainted);
+        let mut seen: HashSet<(String, u32, String, String, String)> = HashSet::new();
+        for n in &cfg.nodes {
+            let st = match ins[n.idx].as_ref() {
+                Some(s) => s,
+                None => continue,
+            };
+            for e in &n.exprs {
+                for call in calls_in(e) {
+                    let ci = match summ.resolve(call, u, units) {
+                        Some(c) => c,
+                        None => continue,
+                    };
+                    let callee = &units[ci];
+                    let node = match callee.node {
+                        Some(nd) => nd,
+                        None => continue,
+                    };
+                    let (pos, kwonly) = fn_params(node);
+                    let (cargs, ckws) = match &call.kind {
+                        EK::Call(_, a, k) => (a, k),
+                        _ => continue,
+                    };
+                    for param in pos.iter().chain(kwonly.iter()) {
+                        if param == "self" || param == "cls" {
+                            continue;
+                        }
+                        let arg = match bound_argument(cargs, ckws, &pos, &kwonly, param) {
+                            Some(a) => a,
+                            None => continue,
+                        };
+                        let info = match taint_of(Some(arg), &st.taint) {
+                            Some(i) => i,
+                            None => continue,
+                        };
+                        for (rule, sink_line, desc, cname) in summ.sinks(ci, param, units) {
+                            let key = (rule.clone(), call.line, desc.clone(), cname.clone(), param.clone());
+                            if !seen.insert(key) {
+                                continue;
+                            }
+                            let mut trace: Vec<Step> = vec![step(info.0 as i64, &format!("untrusted input: {}", info.1))];
+                            for (ln, var) in &info.2 {
+                                trace.push(step(*ln as i64, &format!("tainted value assigned to '{}'", var)));
+                            }
+                            trace.push(step(call.line as i64, &format!("passed to {}() parameter '{}'", cname, param)));
+                            trace.push(step(sink_line as i64, &format!("reaches sink {} in {}()", desc, cname)));
+                            let msg = format!("{}: untrusted data from {} (line {}) reaches {} in {}()", sink_kind(&rule), info.1, info.0, desc, cname);
+                            findings.push(Finding::new(&rule, file, call.line as i64, &u.name, msg).ev("proven", "taint-path").tr(trace));
+                        }
+                    }
+                    let _ = ui;
+                }
+            }
+        }
+    }
+    findings
+}
+
 pub fn analyze_python(code: &str, file: &str) -> PyResult {
     let tree = match parse_module(code) {
         Ok(t) => t,
@@ -1492,6 +1716,7 @@ pub fn analyze_python(code: &str, file: &str) -> PyResult {
             types: types.into_iter().collect(),
         });
     }
+    findings.extend(interproc_findings(&units, file));
     PyResult { findings, infos, parsed: true, cfg_nodes: total_nodes, basic_blocks: total_blocks }
 }
 

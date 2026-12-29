@@ -1,7 +1,6 @@
 //! Code Cleaner v2.0 (Rust) - report formatters: JSON, SARIF 2.1.0, text and SCRAWL audit frames
 //! (port of code_cleaner/report_v2.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.

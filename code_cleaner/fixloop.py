@@ -167,13 +167,44 @@ class OpenAICompatibleProvider(LLMProvider):
             headers['Authorization'] = f"Bearer {key}"
         return urllib.request.Request(self.base_url + '/chat/completions', data=body, headers=headers, method='POST')
 
+    def _http_error_message(self, e: urllib.error.HTTPError) -> str:
+        """A short, readable error instead of the provider's raw JSON body."""
+        names = [self.api_key_env] if self.api_key_env else ['CODE_CLEANER_LLM_API_KEY', 'OPENAI_API_KEY']
+        env_hint = ' or '.join(names)
+        detail = ''
+        try:
+            body = json.loads(e.read().decode('utf-8', 'replace'))
+            err = body.get('error', body) if isinstance(body, dict) else {}
+            if isinstance(err, dict) and isinstance(err.get('message'), str):
+                detail = ' '.join(err['message'].split())
+            elif isinstance(err, str):
+                detail = ' '.join(err.split())
+        except (ValueError, OSError, AttributeError):
+            detail = ''
+        if len(detail) > 200:
+            detail = detail[:200].rstrip() + '...'
+        if e.code in (401, 403):
+            if not self._key():
+                msg = f"LLM authentication failed (HTTP {e.code}): no API key was sent; set {env_hint}"
+            else:
+                msg = f"LLM authentication failed (HTTP {e.code}): the API key in {env_hint} was rejected"
+        elif e.code == 404:
+            msg = f"LLM endpoint or model not found (HTTP 404): check --base-url and --model ({self.model})"
+        elif e.code == 429:
+            msg = "LLM rate limit or quota exceeded (HTTP 429); try again later"
+        else:
+            msg = f"LLM request failed (HTTP {e.code})"
+        if e.code in (401, 403):
+            return msg
+        return msg + (f" ({detail})" if detail else '')
+
     def complete(self, system: str, user: str) -> str:
         req = self.build_request(system, user)
         try:
             with self._opener(req, timeout=self.timeout) as resp:
                 data = json.loads(resp.read().decode('utf-8'))
         except urllib.error.HTTPError as e:
-            raise ProviderError(f"LLM HTTP {e.code}: {e.read()[:300]!r}") from None
+            raise ProviderError(self._http_error_message(e)) from None
         except (urllib.error.URLError, OSError, ValueError) as e:
             raise ProviderError(f"LLM request failed: {e}") from None
         try:

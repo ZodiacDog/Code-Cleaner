@@ -1,7 +1,5 @@
 # CODE CLEANER FINAL STATUS
 ML Innovations - M. L. McKnight
-ml.innovations.research.lab@gmail.com | 662-295-2269
-Pheba, Mississippi
 January 16, 2026
 
 > **Historical document (v1.0, January 2026).** Kept unchanged for the record. Its claims and

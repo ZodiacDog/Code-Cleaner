@@ -1,7 +1,6 @@
 """
 Code Cleaner v2.0 - the bug-hunting engine ('code-cleaner hunt')
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -26,7 +25,7 @@ from .dataflow.findings import MISSION, VERSION, Finding, FunctionInfo, sort_fin
 from .triage import triage as run_triage
 from .verify import gate
 
-EXTENSIONS = {".py": "python", ".rs": "rust", ".scrawl": "scrawl", ".rosetta": "scrawl"}
+EXTENSIONS = {".py": "python", ".rs": "rust", ".scrawl": "scrawl", ".rosetta": "scrawl", ".sql": "sql"}
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv", ".tox", ".mypy_cache",
              ".pytest_cache", "dist", "build", "target", ".idea", ".vscode"}
 SUPPRESS = re.compile(r"(?:#|//|/\*)\s*code-cleaner:\s*ignore(?![\w-])(?:\s*\[([^\]]*)\])?", re.I)
@@ -58,9 +57,24 @@ def collect(paths: List[str], exclude: Optional[List[str]] = None) -> List[str]:
         p = p.replace("\\", "/")
         if os.path.isdir(p):
             walk(p.rstrip("/") or "/")
-        elif os.path.isfile(p) and not excluded(p):
+        elif os.path.isfile(p) and not excluded(p) and os.path.splitext(p)[1].lower() in EXTENSIONS:
             out.append(p)
     return out
+
+
+def missing_paths(paths: List[str]) -> List[str]:
+    """Paths that do not exist (reported like analyze does: exit 2 when nothing could be scanned)."""
+    return [p for p in paths if not os.path.exists(p.replace("\\", "/"))]
+
+
+def unsupported_files(paths: List[str]) -> List[str]:
+    """Explicit file arguments whose extension hunt does not analyse (they are skipped)."""
+    return [p for p in paths if os.path.isfile(p.replace("\\", "/"))
+            and os.path.splitext(p)[1].lower() not in EXTENSIONS]
+
+
+def supported_extensions() -> str:
+    return ", ".join(sorted(EXTENSIONS))
 
 
 def suppressions(code: str) -> Dict[int, Optional[Set[str]]]:
@@ -100,6 +114,9 @@ def analyze_source(code: str, file: str, lang: str):
         findings, infos, metrics = rust_cfg.analyze_rust(code, file)
         _, comments, _ = rust_cfg.lex(code)
         findings += clean_rules.todo_findings([(s, t) for s, _, t in comments], file)
+    elif lang == "sql":
+        from .dataflow.sql_concat import sql_concat_findings
+        findings, infos, metrics = sql_concat_findings(code, file), [], {"parsed": True}
     else:
         findings, infos, metrics = scrawl_graph.analyze_scrawl(code, file)
         comments = []

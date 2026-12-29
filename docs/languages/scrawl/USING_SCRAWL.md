@@ -240,5 +240,5 @@ Stone's [Darmok section](ROSETTA_STONE.md#the-darmok-form-scrawl-idioms-10) has 
 
 ---
 
-**SCRAWL** created by M. L. McKnight / ML Innovations Research Lab, Pheba, Mississippi, 2026.
+**SCRAWL** created by M. L. McKnight / ML Innovations Research Lab, 2026.
 This guide: Korg (AI assistant, Grok Bot), contributor.

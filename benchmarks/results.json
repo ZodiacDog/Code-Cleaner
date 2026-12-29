@@ -1,16 +1,16 @@
 {
   "tool": "code-cleaner",
-  "version": "2.0.0",
-  "generated": "2026-12-12T14:48:58Z",
+  "version": "2.0.1",
+  "generated": "2026-12-29T04:56:22Z",
   "environment": {
     "python": "3.13.5",
     "rustc": "rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)",
     "rosetta": "rosetta 1.4.0 (ROSETTA 1.4)",
     "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
     "cpu_count": 8,
-    "git_commit": "41f20bc"
+    "git_commit": "fatal: not a git repository (or any of the parent directories): .git"
   },
-  "method": "Code Cleaner v2.0 - reproducible benchmarks (precision / recall / F1 / false-positive rate / latency)\nML Innovations Research Lab - Michael L. McKnight (ML)\nml.innovations.research.lab@gmail.com | Pheba, Mississippi\nCo-author: Korg (AI assistant, Grok Bot)\n\nCode Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.\nFree, open source and offline-first for every company and individual.\n\nEvery number is measured by running the two complete implementations as a user would:\n    python -m code_cleaner hunt <path> --format json        (Python implementation)\n    rust/target/release/code-cleaner-rs hunt <path> ...     (Rust implementation)\n\nGround truth (benchmarks/corpus/): a trailing '# BUG: RULE-ID' ('// BUG: RULE-ID' in Rust) marks a\nreal bug on that line (several rules: 'BUG: A, B'); '# SAFE' / '// SAFE' marks a look-alike that is safe.\n  TP  = reported (file, line, rule) that matches a BUG marker\n  FP  = reported bug-rule finding (any rule except CLEAN-*) that matches no BUG marker\n  FN  = BUG marker that no finding matches (the corpus deliberately contains bugs the engine\n        misses - *_hard_misses.* - so recall is honest, not 100% by construction)\n  precision = TP / (TP + FP)   recall = TP / (TP + FN)   F1 = harmonic mean\n  false-positive rate = SAFE look-alike lines that got a bug finding / all SAFE lines\nLatency: wall clock of the whole CLI process (median of --repeat runs, interpreter start-up\nincluded) plus the engine's own 'timing_ms'.",
+  "method": "Code Cleaner v2.0 - reproducible benchmarks (precision / recall / F1 / false-positive rate / latency)\nML Innovations Research Lab - Michael L. McKnight (ML)\nCo-author: Korg (AI assistant, Grok Bot)\n\nCode Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.\nFree, open source and offline-first for every company and individual.\n\nEvery number is measured by running the two complete implementations as a user would:\n    python -m code_cleaner hunt <path> --format json        (Python implementation)\n    rust/target/release/code-cleaner-rs hunt <path> ...     (Rust implementation)\n\nGround truth (benchmarks/corpus/): a trailing '# BUG: RULE-ID' ('// BUG: RULE-ID' in Rust) marks a\nreal bug on that line (several rules: 'BUG: A, B'); '# SAFE' / '// SAFE' marks a look-alike that is safe.\n  TP  = reported (file, line, rule) that matches a BUG marker\n  FP  = reported bug-rule finding (any rule except CLEAN-*) that matches no BUG marker\n  FN  = BUG marker that no finding matches (the corpus deliberately contains bugs the engine\n        misses - *_hard_misses.* - so recall is honest, not 100% by construction)\n  precision = TP / (TP + FP)   recall = TP / (TP + FN)   F1 = harmonic mean\n  false-positive rate = SAFE look-alike lines that got a bug finding / all SAFE lines\nLatency: wall clock of the whole CLI process (median of --repeat runs, interpreter start-up\nincluded) plus the engine's own 'timing_ms'.",
   "corpus": {
     "python": {
       "all_findings": {
@@ -181,88 +181,88 @@
   "latency": {
     "benchmarks/corpus": {
       "python": {
-        "wall_ms_median": 121.07,
-        "wall_ms_min": 114.75,
-        "engine_ms_median": 37.86,
+        "wall_ms_median": 128.74,
+        "wall_ms_min": 126.14,
+        "engine_ms_median": 47.45,
         "runs": 5
       },
       "rust": {
-        "wall_ms_median": 5.81,
-        "wall_ms_min": 5.65,
-        "engine_ms_median": 4.65,
+        "wall_ms_median": 7.37,
+        "wall_ms_min": 6.84,
+        "engine_ms_median": 5.88,
         "runs": 5
       },
-      "rust_speedup_wall": 20.84,
-      "rust_speedup_engine": 8.14
+      "rust_speedup_wall": 17.47,
+      "rust_speedup_engine": 8.07
     },
     "CadenceGate": {
       "python": {
-        "wall_ms_median": 436.9,
-        "wall_ms_min": 432.64,
-        "engine_ms_median": 351.05,
+        "wall_ms_median": 549.27,
+        "wall_ms_min": 546.62,
+        "engine_ms_median": 466.95,
         "runs": 5
       },
       "rust": {
-        "wall_ms_median": 35.91,
-        "wall_ms_min": 35.31,
-        "engine_ms_median": 34.22,
+        "wall_ms_median": 47.41,
+        "wall_ms_min": 47.31,
+        "engine_ms_median": 45.72,
         "runs": 5
       },
-      "rust_speedup_wall": 12.17,
-      "rust_speedup_engine": 10.26
+      "rust_speedup_wall": 11.59,
+      "rust_speedup_engine": 10.21
     },
     "self: code_cleaner/": {
       "python": {
-        "wall_ms_median": 1830.71,
-        "wall_ms_min": 1786.05,
-        "engine_ms_median": 1732.07,
+        "wall_ms_median": 2702.24,
+        "wall_ms_min": 2662.15,
+        "engine_ms_median": 2619.01,
         "runs": 5
       },
       "rust": {
-        "wall_ms_median": 197.45,
-        "wall_ms_min": 196.41,
-        "engine_ms_median": 194.74,
+        "wall_ms_median": 321.02,
+        "wall_ms_min": 318.13,
+        "engine_ms_median": 318.31,
         "runs": 5
       },
-      "rust_speedup_wall": 9.27,
-      "rust_speedup_engine": 8.89
+      "rust_speedup_wall": 8.42,
+      "rust_speedup_engine": 8.23
     },
     "self: rust/src/": {
       "python": {
-        "wall_ms_median": 394.61,
-        "wall_ms_min": 393.3,
-        "engine_ms_median": 314.77,
+        "wall_ms_median": 414.85,
+        "wall_ms_min": 412.33,
+        "engine_ms_median": 332.69,
         "runs": 5
       },
       "rust": {
-        "wall_ms_median": 32.64,
-        "wall_ms_min": 31.74,
-        "engine_ms_median": 30.07,
+        "wall_ms_median": 37.45,
+        "wall_ms_min": 34.07,
+        "engine_ms_median": 35.06,
         "runs": 5
       },
-      "rust_speedup_wall": 12.09,
-      "rust_speedup_engine": 10.47
+      "rust_speedup_wall": 11.08,
+      "rust_speedup_engine": 9.49
     },
     "self: scrawl/": {
       "python": {
-        "wall_ms_median": 80.78,
-        "wall_ms_min": 79.19,
-        "engine_ms_median": 4.4,
+        "wall_ms_median": 82.69,
+        "wall_ms_min": 80.05,
+        "engine_ms_median": 4.38,
         "runs": 5
       },
       "rust": {
-        "wall_ms_median": 2.4,
-        "wall_ms_min": 2.38,
-        "engine_ms_median": 1.47,
+        "wall_ms_median": 2.65,
+        "wall_ms_min": 2.42,
+        "engine_ms_median": 1.5,
         "runs": 5
       },
-      "rust_speedup_wall": 33.66,
-      "rust_speedup_engine": 2.99
+      "rust_speedup_wall": 31.2,
+      "rust_speedup_engine": 2.92
     }
   },
   "real_world": {
     "CadenceGate": {
-      "path": "/workspace/CadenceGate",
+      "path": "../CadenceGate",
       "python": {
         "summary": {
           "files": 20,
@@ -279,26 +279,26 @@
           }
         },
         "timing": {
-          "wall_ms_median": 436.9,
-          "wall_ms_min": 432.64,
-          "engine_ms_median": 351.05,
+          "wall_ms_median": 549.27,
+          "wall_ms_min": 546.62,
+          "engine_ms_median": 466.95,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
         "proven_bugs": [
-          "/workspace/CadenceGate/rust/tests/server.rs:44 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:45 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:46 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:61 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:77 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:80 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:155 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:156 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:158 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:204 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:219 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:247 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:283 RS-TAINT-PANIC"
+          "../CadenceGate/rust/tests/server.rs:44 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:45 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:46 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:61 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:77 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:80 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:155 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:156 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:158 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:204 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:219 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:247 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:283 RS-TAINT-PANIC"
         ]
       },
       "rust": {
@@ -317,26 +317,26 @@
           }
         },
         "timing": {
-          "wall_ms_median": 35.91,
-          "wall_ms_min": 35.31,
-          "engine_ms_median": 34.22,
+          "wall_ms_median": 47.41,
+          "wall_ms_min": 47.31,
+          "engine_ms_median": 45.72,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
         "proven_bugs": [
-          "/workspace/CadenceGate/rust/tests/server.rs:44 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:45 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:46 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:61 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:77 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:80 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:155 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:156 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:158 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:204 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:219 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:247 RS-TAINT-PANIC",
-          "/workspace/CadenceGate/rust/tests/server.rs:283 RS-TAINT-PANIC"
+          "../CadenceGate/rust/tests/server.rs:44 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:45 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:46 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:61 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:77 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:80 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:155 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:156 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:158 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:204 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:219 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:247 RS-TAINT-PANIC",
+          "../CadenceGate/rust/tests/server.rs:283 RS-TAINT-PANIC"
         ]
       },
       "python_rust_identical_findings": true
@@ -345,22 +345,22 @@
       "path": "code_cleaner",
       "python": {
         "summary": {
-          "files": 65,
-          "functions": 790,
+          "files": 71,
+          "functions": 811,
           "proven": 0,
-          "warnings": 171,
+          "warnings": 177,
           "suppressed": 0,
           "filtered_by_diff": 0,
           "by_rule": {
-            "CLEAN-COMPLEXITY": 163,
+            "CLEAN-COMPLEXITY": 169,
             "CLEAN-LONG-FUNCTION": 7,
             "PY-SWALLOWED-EXC": 1
           }
         },
         "timing": {
-          "wall_ms_median": 1830.71,
-          "wall_ms_min": 1786.05,
-          "engine_ms_median": 1732.07,
+          "wall_ms_median": 2702.24,
+          "wall_ms_min": 2662.15,
+          "engine_ms_median": 2619.01,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
@@ -368,22 +368,22 @@
       },
       "rust": {
         "summary": {
-          "files": 65,
-          "functions": 790,
+          "files": 71,
+          "functions": 811,
           "proven": 0,
-          "warnings": 171,
+          "warnings": 177,
           "suppressed": 0,
           "filtered_by_diff": 0,
           "by_rule": {
-            "CLEAN-COMPLEXITY": 163,
+            "CLEAN-COMPLEXITY": 169,
             "CLEAN-LONG-FUNCTION": 7,
             "PY-SWALLOWED-EXC": 1
           }
         },
         "timing": {
-          "wall_ms_median": 197.45,
-          "wall_ms_min": 196.41,
-          "engine_ms_median": 194.74,
+          "wall_ms_median": 321.02,
+          "wall_ms_min": 318.13,
+          "engine_ms_median": 318.31,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
@@ -396,61 +396,61 @@
       "python": {
         "summary": {
           "files": 13,
-          "functions": 393,
+          "functions": 411,
           "proven": 4,
-          "warnings": 116,
+          "warnings": 124,
           "suppressed": 0,
           "filtered_by_diff": 0,
           "by_rule": {
-            "CLEAN-COMPLEXITY": 94,
-            "CLEAN-LONG-FUNCTION": 21,
+            "CLEAN-COMPLEXITY": 101,
+            "CLEAN-LONG-FUNCTION": 22,
             "CLEAN-TODO": 1,
             "RS-TAINT-INDEX": 3,
             "RS-TAINT-PATH": 1
           }
         },
         "timing": {
-          "wall_ms_median": 394.61,
-          "wall_ms_min": 393.3,
-          "engine_ms_median": 314.77,
+          "wall_ms_median": 414.85,
+          "wall_ms_min": 412.33,
+          "engine_ms_median": 332.69,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
         "proven_bugs": [
+          "rust/src/review.rs:154 RS-TAINT-INDEX",
           "rust/src/review.rs:155 RS-TAINT-INDEX",
-          "rust/src/review.rs:156 RS-TAINT-INDEX",
-          "rust/src/review.rs:192 RS-TAINT-INDEX",
-          "rust/src/verify.rs:735 RS-TAINT-PATH"
+          "rust/src/review.rs:191 RS-TAINT-INDEX",
+          "rust/src/verify.rs:734 RS-TAINT-PATH"
         ]
       },
       "rust": {
         "summary": {
           "files": 13,
-          "functions": 393,
+          "functions": 411,
           "proven": 4,
-          "warnings": 116,
+          "warnings": 124,
           "suppressed": 0,
           "filtered_by_diff": 0,
           "by_rule": {
-            "CLEAN-COMPLEXITY": 94,
-            "CLEAN-LONG-FUNCTION": 21,
+            "CLEAN-COMPLEXITY": 101,
+            "CLEAN-LONG-FUNCTION": 22,
             "CLEAN-TODO": 1,
             "RS-TAINT-INDEX": 3,
             "RS-TAINT-PATH": 1
           }
         },
         "timing": {
-          "wall_ms_median": 32.64,
-          "wall_ms_min": 31.74,
-          "engine_ms_median": 30.07,
+          "wall_ms_median": 37.45,
+          "wall_ms_min": 34.07,
+          "engine_ms_median": 35.06,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
         "proven_bugs": [
+          "rust/src/review.rs:154 RS-TAINT-INDEX",
           "rust/src/review.rs:155 RS-TAINT-INDEX",
-          "rust/src/review.rs:156 RS-TAINT-INDEX",
-          "rust/src/review.rs:192 RS-TAINT-INDEX",
-          "rust/src/verify.rs:735 RS-TAINT-PATH"
+          "rust/src/review.rs:191 RS-TAINT-INDEX",
+          "rust/src/verify.rs:734 RS-TAINT-PATH"
         ]
       },
       "python_rust_identical_findings": true
@@ -468,9 +468,9 @@
           "by_rule": {}
         },
         "timing": {
-          "wall_ms_median": 80.78,
-          "wall_ms_min": 79.19,
-          "engine_ms_median": 4.4,
+          "wall_ms_median": 82.69,
+          "wall_ms_min": 80.05,
+          "engine_ms_median": 4.38,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,
@@ -487,9 +487,9 @@
           "by_rule": {}
         },
         "timing": {
-          "wall_ms_median": 2.4,
-          "wall_ms_min": 2.38,
-          "engine_ms_median": 1.47,
+          "wall_ms_median": 2.65,
+          "wall_ms_min": 2.42,
+          "engine_ms_median": 1.5,
           "runs": 5
         },
         "unbalanced_braces_rust_files": 0,

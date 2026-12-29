@@ -1,8 +1,6 @@
 """
 TypeScript Language Analyzer
 ML Innovations - M. L. McKnight
-ml.innovations.research.lab@gmail.com | 662-295-2269
-Pheba, Mississippi
 December 2026
 Co-author: Korg (AI assistant, Grok Bot) - TypeScript support
 

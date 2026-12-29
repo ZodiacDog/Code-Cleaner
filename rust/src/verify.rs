@@ -2,7 +2,6 @@
 //! rosetta 1.4.0 VM, Python reproducers (pytest / sentinel scripts) and Rust cargo test / clippy / Miri /
 //! cargo-fuzz runners (port of code_cleaner/verify/*.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.

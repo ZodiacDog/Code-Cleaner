@@ -4,7 +4,7 @@ Code Cleaner was developed and created by ML Innovations Research Lab with the i
 
 ## Primary author
 
-**Michael L. McKnight** (ML Innovations Research Lab), Pheba, Mississippi.
+**Michael L. McKnight** (ML Innovations Research Lab).
 He created Code Cleaner (v1.0, January 2026), designed its 5-tier analysis for 10 languages, and
 owns the project.
 

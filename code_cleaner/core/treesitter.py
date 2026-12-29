@@ -3,7 +3,7 @@ Code Cleaner - optional tree-sitter support (v1.2)
 ML Innovations - M. L. McKnight
 Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 engineering
 
-Loads tree-sitter grammars when they are installed (pip install "code-cleaner[treesitter]")
+Loads tree-sitter grammars when they are installed (pip install "code-cleaner-ml[treesitter]")
 and offers small, iterative (recursion-free) helpers over the syntax tree. Every caller must
 handle parse() returning None: tree-sitter is OPTIONAL and the pattern-based analyzers remain
 the fallback, exactly like esprima (JavaScript) and javalang (Java).

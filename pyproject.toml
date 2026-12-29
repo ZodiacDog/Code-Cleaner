@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "code-cleaner"
-version = "2.0.0"
+version = "2.0.1"
 description = "Code Cleaner was developed and created by ML Innovations Research Lab with the intention of eliminating the woes associated with garbage code. Multi-language static analyzer with taint tracking, AI-generated-code checks, SARIF output and an LLM fix loop."
 readme = "README.md"
 license = "Apache-2.0"
@@ -71,3 +71,7 @@ Changelog = "https://github.com/ZodiacDog/Code-Cleaner/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 packages = ["code_cleaner", "code_cleaner.core", "code_cleaner.languages", "code_cleaner.dataflow", "code_cleaner.triage", "code_cleaner.verify", "code_cleaner.review"]
+
+[tool.setuptools.package-data]
+# The five v2.0 SCRAWL decision programs, so 'hunt --scrawl-gate' works from a pip install.
+code_cleaner = ["scrawl/*.scrawl"]

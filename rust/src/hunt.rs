@@ -1,6 +1,5 @@
 //! Code Cleaner v2.0 (Rust) - the bug-hunting engine pipeline (port of code_cleaner/hunt.py and gitdiff.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -11,7 +10,7 @@
 //! (scrawl/verify_gate.scrawl) -> optional --verify -> risk triage + context slices -> optional
 //! --ai-review (Prove-or-Drop) -> report.
 
-use crate::findings::{sort_findings, Finding, FunctionInfo, Step, MISSION, VERSION};
+use crate::findings::{sort_findings, step, Finding, FunctionInfo, Step, MISSION, VERSION};
 use crate::json::Json;
 use crate::review::{self, AIConfig};
 use crate::triage::{self, Row};
@@ -42,6 +41,7 @@ pub fn lang_of(path: &str) -> Option<&'static str> {
         ".py" => Some("python"),
         ".rs" => Some("rust"),
         ".scrawl" | ".rosetta" => Some("scrawl"),
+        ".sql" => Some("sql"),
         _ => None,
     }
 }
@@ -145,7 +145,7 @@ pub fn collect(paths: &[String], exclude: &[String]) -> Vec<String> {
         if path.is_dir() {
             let t = p.trim_end_matches('/');
             walk(if t.is_empty() { "/" } else { t }, &mut out, &excluded);
-        } else if path.is_file() && !excluded(&p) {
+        } else if path.is_file() && !excluded(&p) && lang_of(&p).is_some() {
             out.push(p);
         }
     }
@@ -234,6 +234,259 @@ pub fn engine_decision(fired: bool, suppressed: bool, changed_mode: bool, in_dif
 }
 
 /// (findings, function infos) for one file - deterministic, offline.
+// ------------------------------------------------------------------ SQL string concatenation (.sql)
+fn sql_word_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+fn sql_code_mask(code: &str) -> Vec<char> {
+    let ch: Vec<char> = code.chars().collect();
+    let mut out = ch.clone();
+    let n = ch.len();
+    let mut i = 0;
+    while i < n {
+        let c = ch[i];
+        if c == '\'' || c == '"' {
+            let q = c;
+            i += 1;
+            while i < n && ch[i] != '\n' {
+                if ch[i] == q {
+                    if i + 1 < n && ch[i + 1] == q {
+                        i += 2;
+                        continue;
+                    }
+                    break;
+                }
+                i += 1;
+            }
+            i += 1;
+        } else if c == '-' && i + 1 < n && ch[i + 1] == '-' {
+            while i < n && ch[i] != '\n' {
+                out[i] = ' ';
+                i += 1;
+            }
+        } else if c == '/' && i + 1 < n && ch[i + 1] == '*' {
+            let mut end = n;
+            let mut k = i + 2;
+            while k + 1 < n {
+                if ch[k] == '*' && ch[k + 1] == '/' {
+                    end = k + 2;
+                    break;
+                }
+                k += 1;
+            }
+            for c in out[i..end].iter_mut() {
+                if *c != '\n' {
+                    *c = ' ';
+                }
+            }
+            i = end;
+        } else {
+            i += 1;
+        }
+    }
+    out
+}
+
+/// End index of a closed string literal starting at i (optional N prefix), else None.
+fn sql_literal_end(ch: &[char], i: usize) -> Option<usize> {
+    let n = ch.len();
+    let mut k = i;
+    if k < n && (ch[k] == 'N' || ch[k] == 'n') {
+        k += 1;
+    }
+    if k >= n || (ch[k] != '\'' && ch[k] != '"') {
+        return None;
+    }
+    let q = ch[k];
+    k += 1;
+    while k < n && ch[k] != '\n' {
+        if ch[k] == q {
+            if k + 1 < n && ch[k + 1] == q {
+                k += 2;
+                continue;
+            }
+            return Some(k + 1);
+        }
+        k += 1;
+    }
+    None
+}
+
+/// End index of a literal or a lone quote at i.
+fn sql_quote_or_lit_end(ch: &[char], i: usize) -> Option<usize> {
+    if let Some(e) = sql_literal_end(ch, i) {
+        return Some(e);
+    }
+    if i < ch.len() && (ch[i] == '\'' || ch[i] == '"') {
+        return Some(i + 1);
+    }
+    None
+}
+
+fn sql_skip_ws(ch: &[char], mut i: usize) -> usize {
+    while i < ch.len() && ch[i].is_whitespace() {
+        i += 1;
+    }
+    i
+}
+
+/// End index after a concatenation operator (+ or ||) at i.
+fn sql_op_end(ch: &[char], i: usize) -> Option<usize> {
+    if i < ch.len() && ch[i] == '+' {
+        return Some(i + 1);
+    }
+    if i + 1 < ch.len() && ch[i] == '|' && ch[i + 1] == '|' {
+        return Some(i + 2);
+    }
+    None
+}
+
+/// (start, end, text) of a variable/column operand at i: @@?w+ | [:$]w+ | [A-Za-z_]w*
+fn sql_var_at(ch: &[char], i: usize) -> Option<(usize, String)> {
+    let n = ch.len();
+    if i >= n {
+        return None;
+    }
+    let mut k = i;
+    if ch[k] == '@' {
+        k += 1;
+        if k < n && ch[k] == '@' {
+            k += 1;
+        }
+        let s = k;
+        while k < n && sql_word_char(ch[k]) {
+            k += 1;
+        }
+        if k == s {
+            return None;
+        }
+    } else if ch[k] == ':' || ch[k] == '$' {
+        k += 1;
+        let s = k;
+        while k < n && sql_word_char(ch[k]) {
+            k += 1;
+        }
+        if k == s {
+            return None;
+        }
+    } else if ch[k].is_alphabetic() || ch[k] == '_' {
+        while k < n && sql_word_char(ch[k]) {
+            k += 1;
+        }
+    } else {
+        return None;
+    }
+    Some((k, ch[i..k].iter().collect()))
+}
+
+const SQL_WORDS: [&str; 20] = ["AND", "OR", "NOT", "NULL", "IS", "LIKE", "IN", "BETWEEN", "THEN", "ELSE", "END", "WHEN",
+    "AS", "SELECT", "FROM", "WHERE", "SET", "VALUES", "INTERVAL", "ESCAPE"];
+
+fn sql_is_word(s: &str) -> bool {
+    let u = s.to_uppercase();
+    SQL_WORDS.contains(&u.as_str()) || u == "COLLATE"
+}
+
+fn sql_line_of(ch: &[char], pos: usize) -> i64 {
+    ch[..pos].iter().filter(|&&c| c == '\n').count() as i64 + 1
+}
+
+pub fn sql_concat_findings(code: &str, file: &str) -> Vec<Finding> {
+    let ch = sql_code_mask(code);
+    let n = ch.len();
+    let mut hits: BTreeMap<i64, String> = BTreeMap::new();
+    for i in 0..n {
+        // literal/quote  op  var
+        if let Some(e) = sql_quote_or_lit_end(&ch, i) {
+            let a = sql_skip_ws(&ch, e);
+            if let Some(b) = sql_op_end(&ch, a) {
+                let c = sql_skip_ws(&ch, b);
+                if let Some((_, v)) = sql_var_at(&ch, c) {
+                    if !sql_is_word(&v) {
+                        hits.entry(sql_line_of(&ch, i)).or_insert(v);
+                    }
+                }
+            }
+        }
+        // var  op  literal/quote
+        let prev_ok = i == 0 || !(sql_word_char(ch[i - 1]) || ch[i - 1] == '@' || ch[i - 1] == '.');
+        if prev_ok {
+            if let Some((e, v)) = sql_var_at(&ch, i) {
+                let a = sql_skip_ws(&ch, e);
+                if let Some(b) = sql_op_end(&ch, a) {
+                    let c = sql_skip_ws(&ch, b);
+                    if sql_quote_or_lit_end(&ch, c).is_some() && !sql_is_word(&v) {
+                        hits.entry(sql_line_of(&ch, i)).or_insert(v);
+                    }
+                }
+            }
+        }
+        // CONCAT(...) / CONCAT_WS(...)
+        let upper: String = ch[i..(i + 9).min(n)].iter().collect::<String>().to_uppercase();
+        let fname_len = if upper.starts_with("CONCAT_WS") { 9 } else if upper.starts_with("CONCAT") { 6 } else { 0 };
+        if fname_len > 0 && (i == 0 || !sql_word_char(ch[i - 1])) {
+            let mut k = sql_skip_ws(&ch, i + fname_len);
+            if k < n && ch[k] == '(' {
+                k += 1;
+                let start = k;
+                while k < n && ch[k] != '(' && ch[k] != ')' {
+                    k += 1;
+                }
+                if k < n && ch[k] == ')' {
+                    let args: Vec<char> = ch[start..k].to_vec();
+                    if args.contains(&'\'') || args.contains(&'"') {
+                        // remove literals, then quotes, then look for variable names
+                        let mut rest: Vec<char> = Vec::new();
+                        let mut j = 0;
+                        while j < args.len() {
+                            if let Some(e) = sql_literal_end(&args, j) {
+                                rest.push(' ');
+                                j = e;
+                            } else {
+                                rest.push(args[j]);
+                                j += 1;
+                            }
+                        }
+                        let rest: Vec<char> = rest.iter().map(|&c| if c == '\'' || c == '"' { ' ' } else { c }).collect();
+                        let mut j = 0;
+                        let mut first: Option<String> = None;
+                        while j < rest.len() && first.is_none() {
+                            // Python re.findall finds matches at any position where the pattern starts; mimic left-to-right non-overlapping
+                            if let Some((e, v)) = sql_var_at(&rest, j) {
+                                if !sql_is_word(&v) {
+                                    first = Some(v);
+                                }
+                                j = e.max(j + 1);
+                            } else {
+                                j += 1;
+                            }
+                        }
+                        if let Some(v) = first {
+                            hits.entry(sql_line_of(&ch, i)).or_insert(v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    hits.into_iter()
+        .map(|(line, v)| {
+            Finding::new(
+                "SQL-STRING-CONCAT",
+                file,
+                line,
+                "<file>",
+                format!(
+                    "SQL string concatenation: a string literal is joined to '{}' with +, || or CONCAT (dynamic SQL built this way is open to SQL injection)",
+                    v
+                ),
+            )
+            .tr(vec![step(line, &format!("string literal concatenated with '{}'", v))])
+        })
+        .collect()
+}
+
 pub fn analyze_source(code: &str, file: &str, lang: &str) -> (Vec<Finding>, Vec<FunctionInfo>) {
     let (mut findings, infos) = match lang {
         "python" => {
@@ -250,6 +503,7 @@ pub fn analyze_source(code: &str, file: &str, lang: &str) -> (Vec<Finding>, Vec<
             all.extend(triage::todo_findings(&comments, file));
             (all, infos)
         }
+        "sql" => (sql_concat_findings(code, file), Vec::new()),
         "rust" => {
             let r = rsflow::analyze_rust(code, file);
             let comments: Vec<(i64, String)> = r.comments.iter().map(|(s, _, t)| (*s, t.clone())).collect();

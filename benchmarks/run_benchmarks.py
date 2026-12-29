@@ -2,7 +2,6 @@
 """
 Code Cleaner v2.0 - reproducible benchmarks (precision / recall / F1 / false-positive rate / latency)
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -137,13 +136,14 @@ def tool_versions():
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--repeat", type=int, default=5)
-    ap.add_argument("--cadencegate", default="/workspace/CadenceGate")
+    ap.add_argument("--cadencegate", default=os.environ.get("CADENCEGATE_DIR", ""),
+                    help="optional CadenceGate checkout to scan (or set CADENCEGATE_DIR)")
     ap.add_argument("--out", default=os.path.join(ROOT, "benchmarks", "results.json"))
     args = ap.parse_args(argv)
     if not os.path.isfile(RUST_BIN):
         sys.exit("build the Rust implementation first: (cd rust && cargo build --release)")
     bugs, safe = ground_truth()
-    results = {"tool": "code-cleaner", "version": "2.0.0",
+    results = {"tool": "code-cleaner", "version": "2.0.1",
                "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "environment": tool_versions(), "method": __doc__.split("Usage:")[0].strip(), "corpus": {}, "latency": {}}
     reps = {}

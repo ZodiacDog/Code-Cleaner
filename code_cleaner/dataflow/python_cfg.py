@@ -1,7 +1,6 @@
 """
 Code Cleaner v2.0 - Python control-flow graph, taint engine and bug hunter
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -792,6 +791,172 @@ def _deref_check(expr: ast.AST, none_state: Dict[str, tuple], safe: Set[str], hi
         _deref_check(c, none_state, safe, hits)
 
 
+# ----------------------------------------------------------------------------- one-level interprocedural taint
+PARAM_MARK = "parameter '"
+
+
+def _fn_params(fn: ast.AST) -> Tuple[List[str], List[str]]:
+    """(positional parameter names in order, keyword-only parameter names); self/cls kept for positions."""
+    a = fn.args
+    return [x.arg for x in a.posonlyargs + a.args], [x.arg for x in a.kwonlyargs]
+
+
+def _bound_argument(call: ast.Call, pos: List[str], kwonly: List[str], param: str) -> Optional[ast.AST]:
+    if param in pos:
+        idx = pos.index(param)
+        if idx < len(call.args):
+            a = call.args[idx]
+            return None if isinstance(a, ast.Starred) else a
+    if param in pos or param in kwonly:
+        for k in call.keywords:
+            if k.arg == param:
+                return k.value
+    return None
+
+
+def _unit_states(cfg: CFG, u: _Unit) -> List[Optional[_State]]:
+    """In-states of the forward fixpoint (same computation as _analyze_unit)."""
+    nodes = cfg.nodes
+    entry_state = _State(taint=dict(u.params_tainted))
+    outs: List[Optional[_State]] = [None] * len(nodes)
+    ins: List[Optional[_State]] = [None] * len(nodes)
+    for _ in range(100):
+        changed = False
+        for n in nodes:
+            if n.idx == cfg.entry.idx:
+                st_in = entry_state
+            else:
+                preds = [_refine(outs[p], g) for p, g in n.pred if outs[p] is not None]
+                if not preds:
+                    continue
+                st_in = _merge(preds)
+            st_out = transfer(n, st_in)
+            if outs[n.idx] is None or outs[n.idx].key() != st_out.key() or ins[n.idx].key() != st_in.key():
+                changed = True
+            ins[n.idx], outs[n.idx] = st_in, st_out
+        if not changed:
+            break
+    return ins
+
+
+def _param_sinks(u: _Unit, param: str) -> List[Tuple[str, int, str, str]]:
+    """Sinks inside function unit 'u' that the parameter reaches when it is tainted:
+    (rule, sink line, sink description, callee display name), in source order."""
+    saved = u.params_tainted
+    seeded = dict(saved)
+    seeded[param] = (0, PARAM_MARK + param + "'", ())
+    u.params_tainted = seeded
+    try:
+        cfg = CFG(u.body, u.line)
+        ins = _unit_states(cfg, u)
+    finally:
+        u.params_tainted = saved
+    out: List[Tuple[str, int, str, str]] = []
+    seen = set()
+    for n in cfg.nodes:
+        st = ins[n.idx]
+        if st is None:
+            continue
+        for e in n.exprs:
+            if e is None:
+                continue
+            for call in _calls_in(e):
+                for rule, arg, desc in _sink_hits(call):
+                    if arg is None:
+                        continue
+                    info = taint_of(arg, st.taint)
+                    if info is None or not info[1].startswith(PARAM_MARK):
+                        continue
+                    key = (rule, call.lineno, desc)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    out.append((rule, call.lineno, desc, u.name.split(".")[-1]))
+    return out
+
+
+class _Summaries:
+    def __init__(self, units: List[_Unit]):
+        self.by_name: Dict[str, List[_Unit]] = {}
+        self.methods: Dict[Tuple[str, str], _Unit] = {}
+        self.cache: Dict[Tuple[int, str], List[Tuple[str, int, str, str]]] = {}
+        for u in units:
+            if u.node is None:
+                continue
+            parts = u.name.split(".")
+            self.by_name.setdefault(parts[-1], []).append(u)
+            if len(parts) >= 2:
+                self.methods[(parts[-2], parts[-1])] = u
+
+    def resolve(self, call: ast.Call, u: _Unit) -> Optional[_Unit]:
+        f = call.func
+        if isinstance(f, ast.Name):
+            cands = self.by_name.get(f.id, [])
+            if len(cands) == 1:
+                return cands[0]
+            top = [c for c in cands if "." not in c.name]
+            return top[0] if len(top) == 1 else None
+        if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in ("self", "cls"):
+            parts = u.name.split(".")
+            if len(parts) >= 2:
+                return self.methods.get((parts[-2], f.attr))
+        return None
+
+    def sinks(self, callee: _Unit, param: str) -> List[Tuple[str, int, str, str]]:
+        key = (id(callee), param)
+        if key not in self.cache:
+            self.cache[key] = _param_sinks(callee, param)
+        return self.cache[key]
+
+
+def _interproc_findings(units: List[_Unit], file: str) -> List[Finding]:
+    """Calls that pass untrusted data into a same-file function parameter which reaches a sink
+    inside that function (one call level). Reported at the call site, as analyze does."""
+    summ = _Summaries(units)
+    findings: List[Finding] = []
+    for u in units:
+        cfg = CFG(u.body if u.node is not None else list(u.body), u.line)
+        ins = _unit_states(cfg, u)
+        seen = set()
+        for n in cfg.nodes:
+            st = ins[n.idx]
+            if st is None:
+                continue
+            for e in n.exprs:
+                if e is None:
+                    continue
+                for call in _calls_in(e):
+                    callee = summ.resolve(call, u)
+                    if callee is None:
+                        continue
+                    pos, kwonly = _fn_params(callee.node)
+                    for param in pos + kwonly:
+                        if param in ("self", "cls"):
+                            continue
+                        arg = _bound_argument(call, pos, kwonly, param)
+                        if arg is None:
+                            continue
+                        info = taint_of(arg, st.taint)
+                        if info is None:
+                            continue
+                        for rule, sink_line, desc, cname in summ.sinks(callee, param):
+                            key = (rule, call.lineno, desc, cname, param)
+                            if key in seen:
+                                continue
+                            seen.add(key)
+                            trace = [{"line": info[0], "note": "untrusted input: " + info[1]}]
+                            for ln, var in info[2]:
+                                trace.append({"line": ln, "note": "tainted value assigned to '" + var + "'"})
+                            trace.append({"line": call.lineno, "note": "passed to " + cname + "() parameter '"
+                                          + param + "'"})
+                            trace.append({"line": sink_line, "note": "reaches sink " + desc + " in " + cname + "()"})
+                            findings.append(Finding(rule, file, call.lineno, u.name,
+                                                    SINK_KIND[rule] + ": untrusted data from " + info[1] + " (line "
+                                                    + str(info[0]) + ") reaches " + desc + " in " + cname + "()",
+                                                    status="proven", evidence="taint-path", trace=trace))
+    return findings
+
+
 def analyze_python(code: str, file: str) -> Tuple[List[Finding], List[FunctionInfo], Dict[str, Any]]:
     """Run the v2 Python bug hunt on one file. Returns (findings, units, metrics)."""
     try:
@@ -831,6 +996,7 @@ def analyze_python(code: str, file: str) -> Tuple[List[Finding], List[FunctionIn
                                   exposed=exposed, sink_calls=sinks, unsafe_blocks=0,
                                   calls=sorted(c for c in calls if c in func_names),
                                   types=sorted(types)))
+    findings += _interproc_findings(units, file)
     return findings, infos, {"parsed": True, "cfg_nodes": total_nodes, "basic_blocks": total_blocks}
 
 

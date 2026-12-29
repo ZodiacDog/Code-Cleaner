@@ -112,20 +112,23 @@ class TestRepository(unittest.TestCase):
         self.assertIn('Korg', (ROOT / 'AUTHORS.md').read_text())
 
     def test_contact_details_not_spread(self):
-        """ML's email/phone stay in the original source headers only."""
-        allowed = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'code_cleaner').rglob('*.py')}
-        allowed |= {'tests/test_code_cleaner.py', 'tests/test_all_languages.py', 'tests/stress_test_suite.py'}
-        allowed |= {'README.md', 'CHANGELOG.md'}       # their v1.0/v1.1 header block, kept as it was
-        allowed |= {f'docs/history/{n}' for n in ('PROGRESS.md', 'COMPLETION_LOG.md', 'SESSION_SUMMARY.md')}
+        """No phone number anywhere; the lab email only on the README contact line; no town/address."""
+        lab_mail = 'ml.innovations.research' + '.lab@gmail.com'
         for p in repo_files():
-            if p.suffix in ('.pyc', '.zip'):
+            if p.suffix in ('.pyc', '.zip', '.gif', '.mp4', '.png'):
                 continue
             try:
                 text = p.read_text(encoding='utf-8')
             except (UnicodeDecodeError, OSError):
                 continue
-            if MAIL in text or PHONE in text:
-                self.assertIn(p.relative_to(ROOT).as_posix(), allowed)
+            rel = p.relative_to(ROOT).as_posix()
+            self.assertNotIn(MAIL, text, rel)
+            self.assertNotIn(PHONE, text, rel)
+            self.assertNotIn('295-' + '2269', text, rel)
+            self.assertNotIn('Phe' + 'ba', text, rel)
+            if lab_mail in text:
+                self.assertEqual(rel, 'README.md')
+                self.assertEqual(text.count(lab_mail), 1, rel)
 
 
 if __name__ == '__main__':

@@ -55,7 +55,8 @@ class TestShippedPrograms(unittest.TestCase):
             with self.subTest(program=name):
                 self.assertIn("actively HUNT BUGS", text)
                 self.assertIn("Michael L. McKnight (ML)", text)
-                self.assertIn("ml.innovations.research.lab@gmail.com", text)
+                self.assertNotIn("@" + "gmail.com", text)
+                self.assertNotIn("662-" + "295", text)
                 self.assertIn("Korg (AI assistant, Grok Bot)", text)
                 self.assertRegex(text, r"(?m)^# @policy inputs=")
                 self.assertIn("# @inputs-begin", text)

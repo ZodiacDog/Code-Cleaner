@@ -8,7 +8,7 @@ protocols treat agent messages as text to be parsed, SCRAWL treats them as progr
 compression derived from the ML Identity equation. One agent compiles intent into SCRAWL
 instructions, and the receiving agent executes them directly on a register-based VM.
 
-SCRAWL was created by M. L. McKnight / ML Innovations Research Lab (Pheba, Mississippi, 2026).
+SCRAWL was created by M. L. McKnight / ML Innovations Research Lab (2026).
 Code Cleaner analyzes SCRAWL source written in its readable form, ROSETTA (`.rosetta` or `.scrawl`
 files; same language, and `.scrawl` is the extension for SCRAWL-first source such as
 [Code-Cleaner-SCRAWL](https://github.com/ZodiacDog/Code-Cleaner-SCRAWL)).
@@ -287,5 +287,5 @@ All of them compile with the built-in compiler and with `rosetta` 1.4.0, and run
 
 ---
 
-**SCRAWL** created by M. L. McKnight / ML Innovations Research Lab, Pheba, Mississippi, 2026.
+**SCRAWL** created by M. L. McKnight / ML Innovations Research Lab, 2026.
 SCRAWL support in Code Cleaner: Korg (AI assistant, Grok Bot), contributor.

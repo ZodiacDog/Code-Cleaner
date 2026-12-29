@@ -1,7 +1,6 @@
 """
 Code Cleaner v2.0 - 'hunt' and 'rules' commands
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -15,6 +14,7 @@ Free, open source and offline-first for every company and individual.
 """
 
 import json
+import os
 import re
 import sys
 
@@ -68,8 +68,14 @@ def cmd_rules(args) -> int:
 
 def cmd_hunt(args) -> int:
     from . import report_v2
-    from .hunt import hunt
+    from .hunt import hunt, missing_paths, supported_extensions, unsupported_files
     from .gitdiff import GitError
+    missing = missing_paths(args.paths)
+    for m in missing:
+        print("code-cleaner: no such file or directory: %s" % m, file=sys.stderr)
+    for u in unsupported_files(args.paths):
+        print("code-cleaner: note: skipping unsupported file %s (hunt supports %s; use 'code-cleaner analyze' "
+              "for other languages)" % (u, supported_extensions()), file=sys.stderr)
     cfg = None
     if args.ai_review:
         from .review import AIConfig
@@ -97,6 +103,8 @@ def cmd_hunt(args) -> int:
             fh.write(text if text.endswith("\n") else text + "\n")
     else:
         sys.stdout.write(text if text.endswith("\n") else text + "\n")
+    if missing and not rep["summary"]["files"]:
+        return 2
     if args.fail_on == "proven" and rep["summary"]["proven"]:
         return 1
     if args.fail_on == "warning" and (rep["summary"]["proven"] or rep["summary"]["warnings"]):

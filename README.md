@@ -1,8 +1,7 @@
 # Code Cleaner
 
 **ML Innovations - M. L. McKnight**  
-ml.innovations.research.lab@gmail.com | 662-295-2269  
-Pheba, Mississippi  
+ml.innovations.research.lab@gmail.com  
 v1.0 January 16, 2026 · v1.1 fix release · v1.2 November 2026 · v2.0 December 2026
 
 [![CI](https://github.com/ZodiacDog/Code-Cleaner/actions/workflows/ci.yml/badge.svg)](https://github.com/ZodiacDog/Code-Cleaner/actions/workflows/ci.yml)

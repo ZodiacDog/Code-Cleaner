@@ -1,8 +1,6 @@
 """
 Code Cleaner Package
 ML Innovations - M. L. McKnight
-ml.innovations.research.lab@gmail.com | 662-295-2269
-Pheba, Mississippi
 January 2026
 Co-author: Korg (AI assistant, Grok Bot) - code review, bug fixes, v1.1/v1.2 engineering
 """
@@ -12,7 +10,7 @@ from .core.base import (
     Language, AnalysisResult, AnalyzerConfig, Issue, IssueSeverity, IssueCategory,
 )
 
-__version__ = '2.0.0'
+__version__ = '2.0.1'
 
 ATTRIBUTION = ("Code Cleaner was developed and created by ML Innovations Research Lab with the intention "
                "of eliminating the woes associated with garbage code.\n"

@@ -467,5 +467,5 @@ line to all of its instructions. The v1.1 compiler expanded them with `expand_ma
 
 ---
 
-**SCRAWL** created by M. L. McKnight / ML Innovations Research Lab, Pheba, Mississippi, 2026.
+**SCRAWL** created by M. L. McKnight / ML Innovations Research Lab, 2026.
 This page: Korg (AI assistant, Grok Bot), contributor.

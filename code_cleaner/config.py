@@ -15,7 +15,7 @@ line replaces the file's value, and list options (exclude, disable-rule, known-m
 the file's list; enable-rule on the command line replaces the file's list.
 
 Reading TOML uses the standard library's `tomllib` (Python 3.11+). On Python 3.10 the `tomli`
-package is used when it is installed (`pip install "code-cleaner[toml]"`); otherwise the table is
+package is used when it is installed (`pip install "code-cleaner-ml[toml]"`); otherwise the table is
 skipped with a note on stderr. The core keeps zero required third-party dependencies.
 """
 
@@ -88,7 +88,7 @@ def read_table(path: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     loader = toml_loader()
     if loader is None:
         return None, (f"{path}: [tool.{TABLE}] skipped: reading it needs Python 3.11+ (tomllib) or the "
-                      f"tomli package (pip install \"code-cleaner[toml]\"); using command-line options only")
+                      f"tomli package (pip install \"code-cleaner-ml[toml]\"); using command-line options only")
     try:
         data = loader.loads(raw.decode('utf-8'))
     except (UnicodeDecodeError, ValueError) as e:   # tomllib.TOMLDecodeError is a ValueError

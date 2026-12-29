@@ -1,7 +1,6 @@
 //! Code Cleaner v2.0 (Rust) - code-cleaning checks, risk triage and context slicer
 //! (port of code_cleaner/dataflow/clean_rules.py and code_cleaner/triage/__init__.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.

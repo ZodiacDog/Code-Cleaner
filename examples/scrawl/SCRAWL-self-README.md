@@ -52,4 +52,4 @@ Self-hosting is a standard expressiveness proof for programming languages. If a 
 
 ---
 
-**ML Innovations Research Lab** · M. L. McKnight · Pheba, Mississippi · 2026
+**ML Innovations Research Lab** · M. L. McKnight · 2026

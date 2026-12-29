@@ -1,6 +1,6 @@
 //! Code Cleaner v2.0 in pure-std Rust (0 external crates): actively hunts bugs in addition to
 //! reviewing and cleaning code - Python, Rust and SCRAWL.
-//! ML Innovations Research Lab - Michael L. McKnight (ML) - ml.innovations.research.lab@gmail.com
+//! ML Innovations Research Lab - Michael L. McKnight (ML) - 
 //! Co-author: Korg (AI assistant, Grok Bot)
 
 pub mod findings;

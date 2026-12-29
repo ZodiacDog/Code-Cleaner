@@ -1,8 +1,6 @@
 """
 SCRAWL instruction-set tables used by the SCRAWL (ROSETTA) parser and analyzer
 ML Innovations - M. L. McKnight
-ml.innovations.research.lab@gmail.com | 662-295-2269
-Pheba, Mississippi
 December 2026
 SCRAWL created by M. L. McKnight / ML Innovations Research Lab
 Contributor: Korg (AI assistant, Grok Bot) - SCRAWL language support

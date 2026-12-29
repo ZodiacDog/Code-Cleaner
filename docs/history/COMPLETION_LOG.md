@@ -1,6 +1,5 @@
 # CODE CLEANER - COMPLETION LOG
 ML Innovations - M. L. McKnight
-ml.innovations.research.lab@gmail.com | 662-295-2269
 January 16, 2026
 
 > **Historical document (v1.0, January 2026).** Kept for the record; only the license line was
@@ -269,4 +268,4 @@ January 16, 2026
 ---
 
 © 2026 Michael L. McKnight / ML Innovations Research Lab. Licensed under the Apache License 2.0 (see LICENSE and NOTICE in the repository root).
-M. L. McKnight | ml.innovations.research.lab@gmail.com | 662-295-2269 | Pheba, Mississippi
+M. L. McKnight

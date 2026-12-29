@@ -1,6 +1,5 @@
 //! Code Cleaner v2.0 (Rust) - rule table, findings and analysable units (same table and order as code_cleaner/dataflow/findings.py)
 //! ML Innovations Research Lab - Michael L. McKnight (ML)
-//! ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 //! Co-author: Korg (AI assistant, Grok Bot)
 //!
 //! Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -9,7 +8,7 @@
 use crate::json::Json;
 use std::collections::BTreeMap;
 
-pub const VERSION: &str = "2.0.0";
+pub const VERSION: &str = "2.0.1";
 pub const MISSION: &str = "Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code. Free, open source and offline-first for every company and individual.";
 
 /// (rule_id, severity, cwe, title). ORDER MATTERS: the 1-based index is the rule code used in
@@ -47,6 +46,7 @@ pub const RULES: &[(&str, &str, &str, &str)] = &[
     ("CLEAN-TODO", "info", "", "TODO/FIXME/XXX marker left in a comment"),
     ("SYNTAX-UNBALANCED", "high", "", "Unbalanced bracket (syntax error)"),
     ("AI-PROVEN-BUG", "high", "", "AI-proposed bug confirmed by an executed reproducer"),
+    ("SQL-STRING-CONCAT", "high", "CWE-89", "SQL string literal concatenated with a variable or column"),
 ];
 
 pub fn rule_info(id: &str) -> (&'static str, &'static str, &'static str) {

@@ -35,11 +35,11 @@ fn help_states_the_bug_hunting_mission() {
 }
 
 #[test]
-fn rules_json_has_32_rules() {
+fn rules_json_has_33_rules() {
     let (code, out, _) = run(&["rules", "--format", "json"], &root());
     assert_eq!(code, 0);
     let j = parse(&out).unwrap();
-    assert_eq!(j.as_arr().unwrap().len(), 32);
+    assert_eq!(j.as_arr().unwrap().len(), 33);
 }
 
 #[test]

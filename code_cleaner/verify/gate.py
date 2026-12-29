@@ -1,7 +1,6 @@
 """
 Code Cleaner v2.0 - the Prove-or-Drop gate
 ML Innovations Research Lab - Michael L. McKnight (ML)
-ml.innovations.research.lab@gmail.com | Pheba, Mississippi
 Co-author: Korg (AI assistant, Grok Bot)
 
 Code Cleaner v2.0 is built to actively HUNT BUGS in addition to reviewing and cleaning code.
@@ -42,6 +41,10 @@ def scrawl_dir() -> Optional[str]:
     env = os.environ.get("CODE_CLEANER_SCRAWL_DIR")
     if env and os.path.isdir(env):
         return env
+    # 1) the copy shipped inside the installed package (code_cleaner/scrawl/), 2) the repository's scrawl/
+    packaged = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scrawl")
+    if os.path.isfile(os.path.join(packaged, "verify_gate.scrawl")):
+        return packaged
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     cand = os.path.join(here, "scrawl")
     return cand if os.path.isfile(os.path.join(cand, "verify_gate.scrawl")) else None
