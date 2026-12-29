@@ -63,7 +63,7 @@ def collect(paths: List[str], exclude: Optional[List[str]] = None) -> List[str]:
 
 
 def missing_paths(paths: List[str]) -> List[str]:
-    """Paths that do not exist (reported like analyze does: exit 2 when nothing could be scanned)."""
+    """Paths that do not exist (reported like analyze does: exit 2 if any given path is missing)."""
     return [p for p in paths if not os.path.exists(p.replace("\\", "/"))]
 
 

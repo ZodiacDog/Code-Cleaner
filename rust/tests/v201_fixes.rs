@@ -45,8 +45,9 @@ fn missing_path_exits_2() {
     assert_eq!(code, 2);
     assert!(err.contains("no such file or directory"), "{}", err);
     std::fs::write(d.join("ok.py"), "x = 1\n").unwrap();
-    let (code, _, _) = run(&["hunt", nope.to_str().unwrap(), "ok.py"], &d);
-    assert_eq!(code, 0);
+    let (code, out, _) = run(&["hunt", nope.to_str().unwrap(), "ok.py"], &d);
+    assert_eq!(code, 2);
+    assert!(out.contains("Scanned 1 file(s)"), "{}", out);
     std::fs::write(d.join("app.js"), "x\n").unwrap();
     let (code, _, _) = run(&["hunt", nope.to_str().unwrap(), "app.js"], &d);
     assert_eq!(code, 2);
@@ -68,5 +69,49 @@ fn sql_string_concatenation_is_flagged() {
     assert_eq!(code, 0, "{}", err);
     assert!(out.contains("SQL-STRING-CONCAT"), "{}", out);
     assert_eq!(out.matches("SQL-STRING-CONCAT").count(), 2, "{}", out);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn any_missing_path_exits_2_and_reports_valid_files() {
+    let d = tmpdir("mixed-missing");
+    std::fs::write(d.join("clean.py"), "x = 1\n").unwrap();
+    std::fs::copy(root().join("examples/before_after/messy.py"), d.join("bad.py")).unwrap();
+    std::fs::write(d.join("q.sql"), "SELECT * FROM users WHERE id = ' + @id;\n").unwrap();
+
+    let (code, _, err) = run(&["hunt", "clean.py"], &d);
+    assert_eq!(code, 0, "{}", err);
+    let (code, _, err) = run(&["hunt", "bad.py"], &d);
+    assert_eq!(code, 1, "{}", err);
+
+    for valid in ["clean.py", "bad.py", "q.sql"] {
+        for paths in [vec![valid, "nope.py"], vec!["nope.py", valid], vec![valid, "nope.py", "absent-dir"]] {
+            for fail in ["none", "proven", "warning"] {
+                for format in ["json", "sarif"] {
+                    let mut args = vec!["hunt"];
+                    args.extend(paths.iter().copied());
+                    args.extend(["--format", format, "--fail-on", fail]);
+                    let (code, out, err) = run(&args, &d);
+                    assert_eq!(code, 2, "{:?}: {}", args, err);
+                    assert!(err.contains("no such file or directory: nope.py"), "{}", err);
+                    if paths.contains(&"absent-dir") {
+                        assert!(err.contains("no such file or directory: absent-dir"), "{}", err);
+                    }
+                    if format == "json" {
+                        let compact: String = out.chars().filter(|c| !c.is_whitespace()).collect();
+                        assert!(compact.contains("\"files\":1,"), "{}", out);
+                    }
+                    if valid != "clean.py" {
+                        assert!(out.contains(valid), "{}", out);
+                    }
+                }
+            }
+        }
+    }
+
+    let (code, _, err) = run(&["hunt", "bad.py", "nope.py", "--format", "sarif", "-o", "report.sarif"], &d);
+    assert_eq!(code, 2, "{}", err);
+    let saved = std::fs::read_to_string(d.join("report.sarif")).unwrap();
+    assert!(saved.contains("bad.py"), "{}", saved);
     let _ = std::fs::remove_dir_all(&d);
 }

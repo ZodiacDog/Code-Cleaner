@@ -6,12 +6,12 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ---
 
-## v2.0.1: fixes from the release review (December 2026)
+## v2.0.1: fixes from the release review (December 28, 2026)
 
 Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assistant, Grok Bot).
 
 - `hunt` on a file it does not analyse (.js, .ts, .go, .html and others) no longer crashes in Python; both editions skip the file with a note on stderr and exit 0 when there are no findings.
-- `hunt` on a path that does not exist exits 2 with "no such file or directory", the same as `analyze`, when nothing could be scanned.
+- `analyze` and `hunt` exit 2 with "no such file or directory" whenever any given path does not exist, whether the other given paths are clean or contain findings. The valid paths are still scanned and reported. This applies to Python (`analyze` and `hunt`) and Rust (`hunt`).
 - The five SCRAWL decision programs ship inside the Python package (`code_cleaner/scrawl/`), so `hunt --scrawl-gate` works from a pip install.
 - `hunt` follows untrusted input one call deep: a call that passes tainted data into a same-file function parameter that reaches a SQL, command, path, eval, deserialization or SSRF sink is a Proven Bug, reported at the call site (for example `examples/before_after/messy.py` lines 30 and 31). Python and Rust agree.
 - `hunt` analyses `.sql` files and reports SQL string concatenation (a string literal joined to a variable or column with `+`, `||` or `CONCAT`) as a new rule, `SQL-STRING-CONCAT` (high, CWE-89).
@@ -19,8 +19,9 @@ Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assis
 - `fix` reports a clean message when the LLM endpoint rejects the request (for example HTTP 401 with no API key) instead of the raw JSON body.
 - The source distribution includes `rust/`, `scrawl/`, `docs/`, `examples/` and `benchmarks/`, so the README's links and Rust/SCRAWL steps work from the unpacked sdist.
 - Contact details removed from source headers, tests, docs and examples; the README keeps the single contact line.
+- The package summary now begins with "Code Cleaner".
 
-## v2.0.0: bug hunting with proof (December 2026, unreleased)
+## v2.0.0: bug hunting with proof (December 12, 2026)
 
 **Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code.** It is free,
 open source (Apache-2.0) and offline-first, for every company and individual.

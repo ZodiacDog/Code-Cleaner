@@ -120,6 +120,8 @@ pip install "code-cleaner[all] @ git+https://github.com/ZodiacDog/Code-Cleaner"
 ```
 
 Code Cleaner is not on PyPI yet; installing from GitHub is the supported way for now.
+When it is published, the PyPI distribution will be named `code-cleaner-ml`; the installed command
+will still be `code-cleaner`.
 
 ## Before and after
 
@@ -288,7 +290,7 @@ it in VS Code with the SARIF Viewer.
 |---|---|
 | 0 | OK (`fix`: the result passes) |
 | 1 | Gate failed: a file scored below `--min-score`, or has a finding at or above `--fail-on` (`fix`: still failing after the last iteration) |
-| 2 | Usage or input error (missing path, bad option) |
+| 2 | Usage or input error (any given path is missing, bad option); `analyze` and `hunt` still scan and report the valid paths |
 
 ```bash
 code-cleaner analyze src/ --fail-on high --min-score 80

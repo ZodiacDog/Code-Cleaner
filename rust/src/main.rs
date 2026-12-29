@@ -236,7 +236,7 @@ fn main() -> ExitCode {  // code-cleaner: ignore[architecture/high-cyclomatic-co
             }
             let s = rep.get("summary");
             let n = |k: &str| s.and_then(|s| s.get(k)).and_then(|v| v.as_i64()).unwrap_or(0);
-            if !missing.is_empty() && n("files") == 0 {
+            if !missing.is_empty() {
                 return ExitCode::from(2);
             }
             if (fail_on == "proven" && n("proven") > 0) || (fail_on == "warning" && (n("proven") > 0 || n("warnings") > 0)) {

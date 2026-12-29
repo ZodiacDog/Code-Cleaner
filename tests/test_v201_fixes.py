@@ -8,11 +8,13 @@ name and the clean LLM authentication error.
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 import urllib.error
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -85,8 +87,47 @@ class TestHuntPaths(unittest.TestCase):
 
     def test_missing_path_with_scanned_file_continues(self):
         r = cli("hunt", os.path.join(self.tmp, "nope.py"), self.ok)
-        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("Scanned 1 file(s)", r.stdout)
         self.assertIn("no such file or directory", r.stderr)
+
+    def test_any_missing_path_exits_2_and_reports_valid_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "clean.py").write_text("x = 1" + "\n", encoding="utf-8")
+            shutil.copyfile(MESSY, os.path.join(d, "messy.py"))
+            for command in ("hunt", "analyze"):
+                fail = "critical" if command == "analyze" else "proven"
+                clean = cli(command, "clean.py", "--fail-on", fail, cwd=d)
+                with self.subTest(command=command, case="clean"):
+                    self.assertEqual(clean.returncode, 0, clean.stderr)
+                for valid in ("clean.py", "messy.py"):
+                    for paths in ([valid, "nope.py"], ["nope.py", valid], [valid, "nope.py", "absent-dir"]):
+                        for fail_on in ("none", fail):
+                            with self.subTest(command=command, paths=paths, fail_on=fail_on):
+                                report_path = Path(d, "report.sarif")
+                                if report_path.exists():
+                                    report_path.unlink()
+                                r = cli(command, *paths, "--format", "sarif", "-o", "report.sarif",
+                                        "--fail-on", fail_on, cwd=d)
+                                self.assertEqual(r.returncode, 2, r.stderr)
+                                for p in paths:
+                                    if p in ("nope.py", "absent-dir"):
+                                        self.assertIn("no such file or directory: " + p, r.stderr)
+                                saved = report_path.read_text(encoding="utf-8")
+                                doc = json.loads(saved)
+                                if valid == "messy.py":
+                                    self.assertTrue(doc["runs"][0]["results"])
+                                    self.assertIn("messy.py", saved)
+                                stdout = cli(command, *paths, "--format", "json", "--fail-on", fail_on, cwd=d)
+                                self.assertEqual(stdout.returncode, 2, stdout.stderr)
+                                report = json.loads(stdout.stdout)
+                                if command == "hunt":
+                                    self.assertEqual(report["summary"]["files"], 1)
+                                else:
+                                    self.assertIn(valid, stdout.stdout)
+                bad = cli(command, "messy.py", "--fail-on", fail, cwd=d)
+                with self.subTest(command=command, case="findings without missing paths"):
+                    self.assertEqual(bad.returncode, 1, bad.stderr)
 
     def test_missing_path_with_only_unsupported_file_exits_2(self):
         r = cli("hunt", os.path.join(self.tmp, "nope.py"), self.js)

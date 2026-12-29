@@ -103,7 +103,7 @@ def cmd_hunt(args) -> int:
             fh.write(text if text.endswith("\n") else text + "\n")
     else:
         sys.stdout.write(text if text.endswith("\n") else text + "\n")
-    if missing and not rep["summary"]["files"]:
+    if missing:
         return 2
     if args.fail_on == "proven" and rep["summary"]["proven"]:
         return 1

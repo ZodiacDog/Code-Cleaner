@@ -145,6 +145,8 @@ def cmd_analyze(args) -> int:  # code-cleaner: ignore[architecture/high-cyclomat
     reasons = gate(results, args.min_score, args.fail_on)
     for r in reasons:
         print(f"code-cleaner: gate failed: {r}", file=sys.stderr)
+    if missing:
+        return 2
     if reasons:
         return 1
     return 2 if (errors and not results) else 0
