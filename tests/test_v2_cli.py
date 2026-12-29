@@ -63,7 +63,7 @@ class TestHuntCLI(unittest.TestCase):
         self.assertEqual(p.returncode, 1)           # a proven bug fails the run by default
         rep = json.loads(p.stdout)
         self.assertEqual(rep["mission"], MISSION)
-        self.assertEqual(rep["version"], "2.0.1")
+        self.assertEqual(rep["version"], "2.0.2")
         self.assertEqual([(f["rule_id"], f["line"]) for f in rep["proven_bugs"]], [("PY-TAINT-SQLI", 9)])
         self.assertEqual(cc("hunt", self.app, "--fail-on", "none").returncode, 0)
 

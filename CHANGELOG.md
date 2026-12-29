@@ -6,6 +6,13 @@ Finding numbers (C1-C6, I1-I14, M1-M12) refer to the v1.0 review, [`docs/history
 
 ---
 
+## v2.0.2: SARIF rule help and PyPI page links (December 29, 2026)
+
+Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assistant, Grok Bot).
+
+- Every rule in SARIF output now has `help.text` with plain-language fix guidance. `analyze` uses the finding's own suggestion when it has one (the first suggestion, if the first occurrence had none), otherwise guidance for that rule or the rule's short description. `hunt` uses a help text for each of its rules, the same in the Python and Rust editions.
+- The README shown on the PyPI project page links to the documentation, examples and license on GitHub, and shows the demo GIF from GitHub, so those links and the image work on pypi.org. The README in the GitHub repository keeps its relative links.
+
 ## v2.0.1: fixes from the release review (December 28, 2026)
 
 Michael L. McKnight (ML) / ML Innovations Research Lab; co-author Korg (AI assistant, Grok Bot).

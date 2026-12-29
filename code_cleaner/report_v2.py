@@ -14,7 +14,7 @@ that, run on the SCRAWL VM, yields [rule code, line, status code, severity code]
 import json
 from typing import Any, Dict, List
 
-from .dataflow.findings import MISSION, RULE_INFO, RULES, SEVERITY_CODE, STATUS_CODE, VERSION, rule_code
+from .dataflow.findings import MISSION, RULE_HELP, RULE_INFO, RULES, SEVERITY_CODE, STATUS_CODE, VERSION, rule_code
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 INFO_URI = "https://github.com/ZodiacDog/Code-Cleaner"
@@ -39,7 +39,8 @@ def to_sarif(report: Dict[str, Any]) -> Dict[str, Any]:
         if info["cwe"]:
             props["cwe"] = info["cwe"]
         rules.append({"id": rid, "name": rid, "shortDescription": {"text": info["title"]},
-                      "defaultConfiguration": {"level": sarif_level(info["severity"])}, "properties": props})
+                      "defaultConfiguration": {"level": sarif_level(info["severity"])},
+                      "help": {"text": RULE_HELP[rid]}, "properties": props})
     index = {r: i for i, r in enumerate(used)}
     results = []
     for f in findings:

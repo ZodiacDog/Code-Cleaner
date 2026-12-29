@@ -20,7 +20,7 @@ Status ("Proof-First" reporting):
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 MISSION = ("Code Cleaner v2.0 is built to actively hunt bugs in addition to reviewing and cleaning code. "
            "Free, open source and offline-first for every company and individual.")
 
@@ -63,6 +63,45 @@ RULES = [
 ]
 RULE_INDEX = {r[0]: i for i, r in enumerate(RULES)}
 RULE_INFO = {r[0]: {"severity": r[1], "cwe": r[2], "title": r[3]} for r in RULES}
+# SARIF rule help (2.0.2): plain-language fix guidance written to rules[].help.text in hunt SARIF.
+# Mirrored exactly by RULE_HELP in rust/src/findings.rs; tests/test_parity_v2.py compares the SARIF of both editions.
+RULE_HELP = {
+    "PY-TAINT-SQLI": "Build the query with placeholders and pass the untrusted values as bound parameters, for example cursor.execute(sql, params), instead of joining them into the SQL text.",
+    "PY-TAINT-CMDI": "Pass the command as an argument list with shell=False, for example subprocess.run([program, arg]), and validate the untrusted values; never build a shell string from input.",
+    "PY-TAINT-PATH": "Resolve the path (os.path.realpath) and check that it stays inside an allowed base folder before opening, writing or deleting it.",
+    "PY-TAINT-DESER": "Do not unpickle or otherwise deserialize untrusted data; use a safe format such as JSON, or yaml.safe_load(), and validate the result.",
+    "PY-TAINT-EVAL": "Do not pass untrusted data to eval() or exec(); parse it with ast.literal_eval() or json.loads(), or map it to a fixed set of allowed operations.",
+    "PY-TAINT-SSRF": "Check the URL's scheme and host against an allow-list before making the request, and block internal and loopback addresses.",
+    "PY-NONE-DEREF": "Check for None before using the value (if value is not None), or give it a safe default, on every path that can reach this line.",
+    "PY-RESOURCE-LEAK": "Release the resource on every path: open files with a with statement, or close the resource in a finally block.",
+    "PY-SWALLOWED-EXC": "Catch only the specific exceptions you expect, and log, handle or re-raise them instead of ignoring them with pass.",
+    "PY-UNCHECKED-RETURN": "Check the returned value or error indicator and handle the failure case instead of discarding the result.",
+    "PY-MUTABLE-DEFAULT": "Use None as the default (def f(items=None)) and create a new list, dict or set inside the function.",
+    "RS-UNSAFE-NO-SAFETY": "Add a // SAFETY: comment that explains why the invariants of the unsafe block hold, or rewrite the code without unsafe.",
+    "RS-RAW-PTR-DEREF": "Check that the raw pointer is non-null and points to valid, aligned memory before dereferencing it, and document this in a // SAFETY: comment.",
+    "RS-TAINT-PANIC": "Handle the error instead of calling unwrap() or expect() on untrusted input: use match, if let, unwrap_or, or return a Result or Option.",
+    "RS-TAINT-INDEX": "Check the index against the length before indexing, or use get() / get_mut() and handle the None case.",
+    "RS-TAINT-CMDI": "Pass untrusted values as separate arguments with Command::new(program).arg(value), never through a shell string, and validate them.",
+    "RS-TAINT-PATH": "Canonicalize the path and check that it stays inside an allowed base folder before opening, writing or deleting it.",
+    "RS-TAINT-SQLI": "Use bound parameters (placeholders) for untrusted values instead of formatting them into the SQL text.",
+    "RS-INT-OVERFLOW": "Use checked_*, saturating_* or wrapping_* arithmetic, or validate the range before a truncating cast (try_from), when the integer comes from untrusted input.",
+    "SC-UNREACHABLE": "Remove the unreachable rule, or correct the conditions that stop it from ever matching.",
+    "SC-SHADOWED-BRANCH": "Remove the shadowed branch or fix the earlier rule that always decides the outcome first.",
+    "SC-CONFLICT-VERDICT": "Make the conflicting rules agree on one verdict, or give one of them explicit priority.",
+    "SC-NONTERMINATION": "Make sure every input combination reaches a verdict in a bounded number of steps; remove or bound the loop that keeps running.",
+    "SC-NO-VERDICT": "End every path with an explicit verdict, and make the fallback a deny (fail closed).",
+    "SC-FAIL-OPEN-DEFAULT": "Change the default so that, when all inputs are false, the program denies instead of allowing.",
+    "SC-PRIV-ESC": "Require an authentication or authorization input on every path that can reach an allow verdict.",
+    "SC-TRAP-PATH": "Fix the instruction or operand that traps for this input combination, or handle that combination with an explicit verdict.",
+    "CLEAN-COMPLEXITY": "Split the function into smaller functions, or simplify its branches, so its cyclomatic complexity is 10 or lower.",
+    "CLEAN-LONG-FUNCTION": "Split the function into smaller functions so that it is 80 lines or fewer.",
+    "CLEAN-TODO": "Finish the noted work or track it in an issue, then remove the TODO/FIXME/XXX marker.",
+    "SYNTAX-UNBALANCED": "Fix the unmatched bracket so the file parses.",
+    "AI-PROVEN-BUG": "Fix the confirmed bug, then run the reproducer again to verify that it is gone.",
+    "SQL-STRING-CONCAT": "Use placeholders with bound parameters instead of concatenating a SQL string literal with a variable or column.",
+}
+
+
 SEVERITY_CODE = {"critical": 1, "high": 2, "medium": 3, "low": 4, "info": 5}
 STATUS_CODE = {"proven": 1, "warning": 2}
 

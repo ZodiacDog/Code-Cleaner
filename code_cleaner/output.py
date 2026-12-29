@@ -83,6 +83,28 @@ def to_json(results: Iterable[AnalysisResult], indent: Optional[int] = 2, errors
         payload['errors'] = errors
     return json.dumps(payload, indent=indent)
 
+# 2.0.2: every SARIF rule carries help.text. A rule whose findings have no suggestion uses this
+# guidance; any other rule without a suggestion falls back to its short description.
+SARIF_RULE_HELP = {
+    'taint-code-injection': 'Do not pass untrusted input to eval() or exec(); parse it with ast.literal_eval() or json.loads(), or map it to a fixed set of allowed operations.',
+    'taint-command-injection': 'Pass an argument list without a shell (shell=False) and validate the untrusted input.',
+    'taint-deserialization': 'Do not deserialize untrusted data with pickle or yaml.load(); use JSON or yaml.safe_load() and validate the result.',
+    'architecture/function-missing-docstring': 'Add a docstring that describes what the function does, its parameters and what it returns.',
+    'architecture/function-missing-jsdoc': 'Add a JSDoc comment that describes what the function does, its parameters and what it returns.',
+    'security/os-command-execution': 'Avoid os.system(); use subprocess with an argument list and shell=False, and validate any input that reaches the command.',
+    'security/dangerous-use-of-eval': 'Replace eval() with a safe parser such as ast.literal_eval() or json.loads(), and never evaluate untrusted input.',
+    'security/command-execution-validate-inputs': 'Validate and escape every input that reaches the command, or pass arguments as a list instead of a shell string.',
+    'security/raw-pointer-usage-requires-unsafe': 'Dereference raw pointers only inside an unsafe block with a // SAFETY: comment, or use references or smart pointers instead.',
+    'security/file-operation-with-unwrap-handle-errors-properly': 'Handle file errors instead of calling unwrap(): use match, if let, or propagate the error with ?.',
+    'security/ffi-boundary-ensure-safety-invariants': 'Document and check the safety invariants at the FFI boundary, and validate pointers and lengths coming from foreign code.',
+    'logic/variable-assigned-but-never-used': 'Remove the unused assignment, or use the variable if it was meant to be used.',
+    'logic/panic-in-library-code-return-result-instead': 'Return a Result or Option from library code instead of calling panic!(), so callers can handle the error.',
+    'logic/console-log-should-be-removed-for-production': 'Remove the console.log() call, or replace it with a logger that is disabled in production.',
+    'syntax/unbalanced-braces-brackets-parentheses': 'Fix the unmatched brace, bracket or parenthesis so the file parses.',
+    'syntax/syntax-error': 'Fix the syntax error reported at this location so the file parses.',
+    'syntax/mixed-tabs-and-spaces-in-indentation': 'Indent with either spaces or tabs consistently; in Python, use spaces.',
+}
+
 
 def _uri(path: str, base: Optional[str]) -> str:
     if not path:
@@ -125,10 +147,14 @@ def to_sarif(results: Iterable[AnalysisResult], base_dir: Optional[str] = None) 
                     num = i.cwe_id.split('-')[-1]
                     rule['helpUri'] = f"https://cwe.mitre.org/data/definitions/{num}.html"
                     rule['properties']['tags'].append(f"external/cwe/cwe-{num}")
-                if i.suggestion:
-                    rule['help'] = {'text': i.suggestion}
+                rule['help'] = {'text': i.suggestion or SARIF_RULE_HELP.get(rid) or desc}
                 rule_index[rid] = len(rules)
                 rules[rid] = rule
+            elif i.suggestion and not rules[rid].get('_suggested'):
+                # The first occurrence had no suggestion: use the first suggestion a later one gives.
+                rules[rid]['help'] = {'text': i.suggestion}
+            if i.suggestion:
+                rules[rid]['_suggested'] = True
             res = {
                 'ruleId': rid,
                 'ruleIndex': rule_index[rid],
@@ -162,6 +188,8 @@ def to_sarif(results: Iterable[AnalysisResult], base_dir: Optional[str] = None) 
     }
     if base_dir:
         run['originalUriBaseIds'] = {'SRCROOT': {'uri': 'file://' + os.path.abspath(base_dir).replace(os.sep, '/') + '/'}}
+    for rule in rules.values():
+        rule.pop('_suggested', None)
     return {'$schema': SARIF_SCHEMA, 'version': SARIF_VERSION, 'runs': [run]}
 
 

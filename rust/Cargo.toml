@@ -1,6 +1,6 @@
 [package]
 name = "code-cleaner-rs"
-version = "2.0.1"
+version = "2.0.2"
 edition = "2021"
 license = "Apache-2.0"
 description = "Code Cleaner v2.0 in pure-std Rust: actively hunts bugs in addition to reviewing and cleaning code (Python, Rust, SCRAWL)."

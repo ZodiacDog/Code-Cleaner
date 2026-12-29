@@ -65,6 +65,7 @@ pub fn to_sarif(report: &Json) -> Json {
                 .with("name", Json::s(rid))
                 .with("shortDescription", Json::obj().with("text", Json::s(title)))
                 .with("defaultConfiguration", Json::obj().with("level", Json::s(sarif_level(sev))))
+                .with("help", Json::obj().with("text", Json::s(crate::findings::rule_help(rid))))
                 .with("properties", props),
         );
     }
