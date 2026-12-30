@@ -22,7 +22,7 @@ background, see [../scrawl.md](../scrawl.md).
 **Code Cleaner** (Python 3.10 or newer; no other dependencies):
 
 ```bash
-pip install "git+https://github.com/ZodiacDog/Code-Cleaner@v1.4.0"
+pip install code-cleaner-ml==2.0.2
 ```
 
 That is enough to analyze, check and compile SCRAWL: Code Cleaner has its own copy of the ROSETTA

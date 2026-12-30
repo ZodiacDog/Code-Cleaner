@@ -1,12 +1,12 @@
 # CI and editor integrations
 
-The examples pin the `v1.4.0` release tag of
-[ZodiacDog/Code-Cleaner](https://github.com/ZodiacDog/Code-Cleaner). Use a newer tag when one is released.
+The examples pin the 2.0.2 version of
+[ZodiacDog/Code-Cleaner](https://github.com/ZodiacDog/Code-Cleaner). Use a newer release when one is available.
 
 ## Plain CI step (any CI system)
 
 ```bash
-python -m pip install "code-cleaner[all] @ git+https://github.com/ZodiacDog/Code-Cleaner@v1.4.0"
+python -m pip install "code-cleaner-ml[all]==2.0.2"
 code-cleaner analyze src/ --fail-on high --min-score 70 --format sarif -o code-cleaner.sarif
 ```
 
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: ZodiacDog/Code-Cleaner@v1.4.0
+      - uses: ZodiacDog/Code-Cleaner@17bfea63d0c23502b770269dc44a63330bfc56d7 # 2.0.2
         with:
           paths: src
           fail-on: high
@@ -72,10 +72,10 @@ In your project's `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/ZodiacDog/Code-Cleaner
-    rev: v1.4.0
+    rev: 17bfea63d0c23502b770269dc44a63330bfc56d7 # 2.0.2
     hooks:
       - id: code-cleaner
-        additional_dependencies: ["code-cleaner[all] @ git+https://github.com/ZodiacDog/Code-Cleaner@v1.4.0"]   # optional: tree-sitter etc.
+        additional_dependencies: ["code-cleaner-ml[all]==2.0.2"]   # optional: tree-sitter etc.
         args: ["--fail-on", "high", "--no-ai-checks"]                                           # optional: override
 ```
 

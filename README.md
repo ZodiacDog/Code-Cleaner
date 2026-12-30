@@ -53,7 +53,7 @@ tests require the Python and Rust outputs to be identical. The v1.x `analyze` an
 
 ```bash
 # Python (3.10+, standard library only)
-pip install "git+https://github.com/ZodiacDog/Code-Cleaner"
+pip install code-cleaner-ml
 code-cleaner hunt src/                          # text report; exit 1 if a Proven Bug exists
 code-cleaner hunt . --format sarif -o cc.sarif  # SARIF 2.1.0 for code scanning
 code-cleaner hunt . --changed-only --base main  # only lines changed vs main
@@ -109,19 +109,19 @@ They are left unsuppressed as a known limitation.
 ## Try it in 30 seconds
 
 ```bash
-pip install "git+https://github.com/ZodiacDog/Code-Cleaner"       # core, standard library only
+pip install code-cleaner-ml       # core, standard library only
 code-cleaner analyze your_project/
 ```
 
 Want full parsers for every language (tree-sitter, esprima, javalang)?
 
 ```bash
-pip install "code-cleaner[all] @ git+https://github.com/ZodiacDog/Code-Cleaner"
+pip install "code-cleaner-ml[all]"
 ```
 
-Code Cleaner is not on PyPI yet; installing from GitHub is the supported way for now.
-When it is published, the PyPI distribution will be named `code-cleaner-ml`; the installed command
-will still be `code-cleaner`.
+Code Cleaner is on [PyPI](https://pypi.org/project/code-cleaner-ml/) as `code-cleaner-ml`, because
+the name `code-cleaner` belongs to an unrelated project. The installed command is still `code-cleaner`.
+You can also use the free [Code Cleaner skill on Agensi](https://agensi.io/skills/code-cleaner) with your AI agent.
 
 ## Before and after
 
@@ -199,9 +199,13 @@ command, and gives LLMs machine-readable feedback so they can fix their own outp
 Python 3.10 or newer.
 
 ```bash
+# from PyPI
+pip install code-cleaner-ml==2.0.2        # core, standard library only
+pip install "code-cleaner-ml[all]==2.0.2"  # full parsers for every language
+
 # straight from GitHub
-pip install "git+https://github.com/ZodiacDog/Code-Cleaner@v1.4.0"
-pip install "code-cleaner[all] @ git+https://github.com/ZodiacDog/Code-Cleaner@v1.4.0"
+pip install "git+https://github.com/ZodiacDog/Code-Cleaner@17bfea63d0c23502b770269dc44a63330bfc56d7"
+pip install "code-cleaner[all] @ git+https://github.com/ZodiacDog/Code-Cleaner@17bfea63d0c23502b770269dc44a63330bfc56d7"
 
 # or from a clone
 git clone https://github.com/ZodiacDog/Code-Cleaner.git
@@ -302,7 +306,7 @@ GitHub Action (from this repository):
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: ZodiacDog/Code-Cleaner@v1.4.0
+- uses: ZodiacDog/Code-Cleaner@17bfea63d0c23502b770269dc44a63330bfc56d7 # 2.0.2
   with:
     paths: src
     fail-on: high
@@ -317,7 +321,7 @@ pre-commit (`.pre-commit-config.yaml` in your project):
 ```yaml
 repos:
   - repo: https://github.com/ZodiacDog/Code-Cleaner
-    rev: v1.4.0
+    rev: 17bfea63d0c23502b770269dc44a63330bfc56d7 # 2.0.2
     hooks:
       - id: code-cleaner          # fails on HIGH or worse; use code-cleaner-strict for MEDIUM
 ```
@@ -547,7 +551,6 @@ Ideas and known gaps, roughly in priority order. None of these exist yet; help i
 
 - **Deeper taint tracking**: call chains of two or more levels and calls across files (Python already
   follows one level within a file).
-- **A PyPI release**, so `pip install` works without the GitHub URL.
 
 Have another idea? Start a thread in [Discussions](https://github.com/ZodiacDog/Code-Cleaner/discussions).
 

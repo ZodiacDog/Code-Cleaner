@@ -1,6 +1,6 @@
 # Example: scan the repository with Code Cleaner and upload the results to GitHub code scanning.
 # Copy this file into another repository and replace `uses: ./` with
-# `uses: ZodiacDog/Code-Cleaner@v1.4.0`.
+# `uses: ZodiacDog/Code-Cleaner@17bfea63d0c23502b770269dc44a63330bfc56d7`.
 name: Code Cleaner code scanning
 
 on:
