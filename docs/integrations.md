@@ -75,7 +75,20 @@ repos:
     rev: 17bfea63d0c23502b770269dc44a63330bfc56d7 # 2.0.2
     hooks:
       - id: code-cleaner
-        additional_dependencies: ["code-cleaner-ml[all]==2.0.2"]   # optional: tree-sitter etc.
+        additional_dependencies:   # optional: tree-sitter etc.
+          - "esprima>=4.0.1"
+          - "javalang>=0.13.0"
+          - "tree-sitter>=0.23"
+          - "tree-sitter-c-sharp>=0.23"
+          - "tree-sitter-cpp>=0.23"
+          - "tree-sitter-go>=0.23"
+          - "tree-sitter-ruby>=0.23"
+          - "tree-sitter-rust>=0.23"
+          - "tree-sitter-sql>=0.3"
+          - "tree-sitter-javascript>=0.23"
+          - "tree-sitter-typescript>=0.23"
+          - "tree-sitter-java>=0.23"
+          - "tomli>=1.1.0; python_version < '3.11'"
         args: ["--fail-on", "high", "--no-ai-checks"]                                           # optional: override
 ```
 
