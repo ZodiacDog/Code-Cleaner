@@ -216,8 +216,7 @@ bytes. It also includes a run on the VM showing both forms give the same result.
 
 ## The ML Identity
 
-SCRAWL's mathematical foundation, discovered by M. L. McKnight in 1999 at Raymond High School,
-Mississippi: `a + a² + b = b²` where `b = a + 1`. SCRAWL uses it for shared baselines, gnomon
+The ML Identity is `a + a² + b = b²` where `b = a + 1`. SCRAWL uses it for shared baselines, gnomon
 incremental chain updates, and an algebraic check in `C_COMMIT`. `I_VERIFY` recomputes the identity
 chain from its seed and depth.
 
